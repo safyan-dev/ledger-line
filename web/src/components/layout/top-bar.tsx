@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { Button } from '@/components/ui/button'
 import {
   CommandDialog,
@@ -321,6 +322,8 @@ export function TopBar() {
           </TooltipTrigger>
           <TooltipContent>Open Help &amp; Support</TooltipContent>
         </Tooltip>
+
+        <ThemeToggle />
 
         <UserMenu />
       </div>

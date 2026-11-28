@@ -8,11 +8,15 @@ import {
   TriangleAlertIcon,
 } from "lucide-react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { useResolvedTheme } from "@/lib/theme"
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  // Was hardcoded to "light", so toasts stayed light over a dark page.
+  const theme = useResolvedTheme()
+
   return (
     <Sonner
-      theme="light"
+      theme={theme}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router-dom'
 import { ArrowLeft, Check } from 'lucide-react'
 import { BrandMark } from '@/components/brand/brand-mark'
+import { ThemeToggle } from '@/components/layout/theme-toggle'
 
 const proofPoints = [
   'Match orders to payments automatically',
@@ -55,13 +56,18 @@ export function AuthLayout() {
           >
             <BrandMark subtitle={false} />
           </Link>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Back to site
-          </Link>
+          <div className="flex items-center gap-2">
+            {/* Sign-in is the first screen most people see, so the theme must be
+                reachable before there is a session. */}
+            <ThemeToggle />
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              Back to site
+            </Link>
+          </div>
         </header>
 
         <main className="flex flex-1 justify-center px-4 py-8 sm:px-6 lg:px-12">

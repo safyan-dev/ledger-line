@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { signUpHref, useSession } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
@@ -84,6 +85,7 @@ export function PublicHeader() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           {session ? (
             <Button asChild>
               <Link to="/dashboard">Open app</Link>
@@ -149,6 +151,10 @@ export function PublicHeader() {
             </nav>
 
             <div className="mt-auto flex flex-col gap-2 border-t p-4">
+              <div className="flex items-center justify-between pb-1">
+                <span className="text-xs font-medium text-muted-foreground">Appearance</span>
+                <ThemeToggle />
+              </div>
               {session ? (
                 <Button asChild>
                   <Link to="/dashboard" onClick={() => setOpen(false)}>

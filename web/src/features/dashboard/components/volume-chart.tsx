@@ -73,6 +73,10 @@ export function VolumeChart({ volume }: { volume: VolumePoint[] }) {
                   fontSize: 12,
                   boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
                 }}
+                // Recharts defaults tooltip text to a fixed dark blue, which is
+                // unreadable on the dark popover.
+                labelStyle={{ color: 'var(--popover-foreground)' }}
+                itemStyle={{ color: 'var(--popover-foreground)' }}
               />
               <Area
                 type="monotone"
