@@ -15,6 +15,26 @@
       content="Ledgerline — a payment reconciliation workspace for business operations and finance teams."
     />
     <title>Ledgerline · Payment reconciliation</title>
+    <script>
+      // Apply the theme before first paint. Without this the document paints
+      // light and flips once React mounts, which is a visible white flash for
+      // anyone on a dark OS. Kept inline and dependency-free on purpose.
+      (function () {
+        try {
+          var stored = localStorage.getItem('ledgerline.theme')
+          var choice = stored === 'light' || stored === 'dark' ? stored : null
+          var dark =
+            choice === 'dark' ||
+            (choice === null && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.classList.add('dark')
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.content = dark ? '#020618' : '#474CE1'
+        } catch (error) {
+          // Storage unavailable: fall back to the light tokens.
+        }
+      })()
+    </script>
     <style>
       html,
       body {
@@ -23,6 +43,30 @@
         background: #f6f7fb;
         color: #1b2437;
         font-family: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      /* Match the boot splash to the saved theme so the first frame is already
+         correct. These are the same OKLCH values as the `.dark` block in
+         src/index.css, repeated here because the boot splash renders before the
+         bundle (and its tokens) has loaded. Keep them in step. */
+      html.dark,
+      html.dark body {
+        background: oklch(0.129 0.042 264.695);
+        color: oklch(0.984 0.003 247.858);
+      }
+
+      html.dark .boot-mark {
+        background: oklch(0.673 0.182 276.935);
+        color: oklch(0.129 0.042 264.695);
+      }
+
+      html.dark .boot-subtitle {
+        color: oklch(0.704 0.04 256.788);
+      }
+
+      html.dark .boot-spinner {
+        border-color: oklch(0.279 0.041 260.031);
+        border-top-color: oklch(0.673 0.182 276.935);
       }
 
       #boot {
