@@ -644,6 +644,9 @@ namespace Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_orders_tenant_id_order_number");
 
+                    b.HasIndex("TenantId", "ExpectedAmount", "Currency", "CreatedAt")
+                        .HasDatabaseName("ix_orders_amount_lookup");
+
                     b.ToTable("orders", "orders");
                 });
 
@@ -842,6 +845,61 @@ namespace Persistence.Migrations
                     b.ToTable("refunds", "payments");
                 });
 
+            modelBuilder.Entity("PaymentReconciliation.Modules.Reconciliation.Domain.ReconcileRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_count");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("last_error");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reconcile_requests");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_reconcile_requests_tenant_id");
+
+                    b.HasIndex("Status", "NextAttemptAt")
+                        .HasDatabaseName("ix_reconcile_requests_claim");
+
+                    b.HasIndex("TenantId", "PaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_reconcile_requests_payment")
+                        .HasFilter("\"status\" IN ('Pending', 'Processing')");
+
+                    b.ToTable("reconcile_requests", "reconciliation");
+                });
+
             modelBuilder.Entity("PaymentReconciliation.Modules.Reconciliation.Domain.ReconciliationRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -863,6 +921,12 @@ namespace Persistence.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)")
                         .HasColumnName("currency");
+
+                    b.Property<int>("CutoffAttempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("cutoff_attempts");
 
                     b.Property<decimal>("Difference")
                         .HasPrecision(18, 2)
@@ -904,6 +968,14 @@ namespace Persistence.Migrations
                         .HasColumnType("character varying(400)")
                         .HasColumnName("reason");
 
+                    b.Property<DateTimeOffset?>("RecheckAfter")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recheck_after");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
                     b.Property<string>("Strategy")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -932,6 +1004,13 @@ namespace Persistence.Migrations
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_reconciliation_records_tenant_id");
 
+                    b.HasIndex("Outcome", "RecheckAfter")
+                        .HasDatabaseName("ix_reconciliation_records_cutoff_recheck")
+                        .HasFilter("\"outcome\" = 'PendingCutoff'");
+
+                    b.HasIndex("TenantId", "CreatedAt")
+                        .HasDatabaseName("ix_reconciliation_records_tenant_created");
+
                     b.HasIndex("TenantId", "OrderId")
                         .HasDatabaseName("ix_reconciliation_records_tenant_id_order_id");
 
@@ -939,6 +1018,11 @@ namespace Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_reconciliation_records_payment_success")
                         .HasFilter("\"outcome\" IN ('Matched', 'PartiallyMatched', 'ManuallyMatched')");
+
+                    b.HasIndex("TenantId", "PaymentId", "RequestId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_reconciliation_records_payment_request")
+                        .HasFilter("\"request_id\" IS NOT NULL");
 
                     b.ToTable("reconciliation_records", "reconciliation");
                 });
@@ -1659,6 +1743,51 @@ namespace Persistence.Migrations
                     b.ToTable("tenant_webhook_secrets", "tenancy");
                 });
 
+            modelBuilder.Entity("PaymentReconciliation.Modules.Tenancy.Domain.UsageCounter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Metric")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("metric");
+
+                    b.Property<string>("PeriodKey")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("period_key");
+
+                    b.Property<DateTimeOffset>("PeriodStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("period_start");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Used")
+                        .HasColumnType("integer")
+                        .HasColumnName("used");
+
+                    b.HasKey("Id")
+                        .HasName("pk_usage_counters");
+
+                    b.HasIndex("TenantId", "Metric", "PeriodKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_usage_counters_tenant_metric_period");
+
+                    b.ToTable("usage_counters", "tenancy");
+                });
+
             modelBuilder.Entity("PaymentReconciliation.Modules.Webhooks.Domain.WebhookEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1766,6 +1895,10 @@ namespace Persistence.Migrations
 
                     b.HasIndex("Status", "NextAttemptAt")
                         .HasDatabaseName("ix_webhook_events_status_next_attempt_at");
+
+                    b.HasIndex("Status", "ReceivedAt")
+                        .HasDatabaseName("ix_webhook_events_outbox_claim")
+                        .HasFilter("\"status\" = 'Received'");
 
                     b.HasIndex("TenantId", "PaymentId")
                         .HasDatabaseName("ix_webhook_events_tenant_id_payment_id");
@@ -1897,6 +2030,16 @@ namespace Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_refunds_payments_tenant_id_payment_id");
+                });
+
+            modelBuilder.Entity("PaymentReconciliation.Modules.Reconciliation.Domain.ReconcileRequest", b =>
+                {
+                    b.HasOne("PaymentReconciliation.Modules.Tenancy.Domain.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reconcile_requests_tenant_tenant_id");
                 });
 
             modelBuilder.Entity("PaymentReconciliation.Modules.Reconciliation.Domain.ReconciliationRecord", b =>
