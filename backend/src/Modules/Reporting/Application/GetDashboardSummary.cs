@@ -4,6 +4,7 @@ using PaymentReconciliation.Modules.Payments.Contracts;
 using PaymentReconciliation.Modules.Reconciliation.Contracts;
 using PaymentReconciliation.Modules.Reporting.Contracts;
 using PaymentReconciliation.Modules.Webhooks.Contracts;
+using PaymentReconciliation.SharedKernel.Abstractions;
 using PaymentReconciliation.SharedKernel.Cqrs;
 using PaymentReconciliation.SharedKernel.Results;
 
@@ -16,7 +17,9 @@ public sealed class GetDashboardSummaryHandler(
     IPaymentReporting payments,
     IReconciliationReporting reconciliation,
     IWebhookReporting webhooks,
-    IAuditReporting audit)
+    IAuditReporting audit,
+    ITenantTimeZone tenantTimeZone,
+    IClock clock)
     : IQueryHandler<GetDashboardSummaryQuery, DashboardSummaryDto>
 {
     private static readonly HashSet<string> MatchedOutcomes =
@@ -26,14 +29,18 @@ public sealed class GetDashboardSummaryHandler(
         "ManuallyMatched"
     ];
 
+    // Awaiting cut-off is not a terminal outcome, so it must not count as a
+    // failure nor dilute the match rate while it is still pending.
+    private const string PendingCutoffOutcome = "PendingCutoff";
+
     public async Task<Result<DashboardSummaryDto>> Handle(
         GetDashboardSummaryQuery query,
         CancellationToken cancellationToken)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = clock.UtcNow;
         var since = now.AddDays(-14);
         var sevenDaysAgo = now.AddDays(-7);
-        var todayStart = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
+        var todayStart = await tenantTimeZone.DayStartAsync(now, cancellationToken);
 
         var ordersCreated = await orders.CountAsync(cancellationToken);
         var webhooksReceived = await webhooks.CountAsync(cancellationToken);
@@ -55,7 +62,10 @@ public sealed class GetDashboardSummaryHandler(
                 Math.Max(0, (int)(now - item.ReceivedAt).TotalHours)))
             .ToList();
 
-        var records7d = records.Where(record => record.CreatedAt >= sevenDaysAgo).ToList();
+        var records7d = records
+            .Where(record => record.CreatedAt >= sevenDaysAgo)
+            .Where(record => record.Outcome != PendingCutoffOutcome)
+            .ToList();
         var matched7d = records7d.Count(record => MatchedOutcomes.Contains(record.Outcome));
         var matchedRate = records7d.Count == 0
             ? 0m

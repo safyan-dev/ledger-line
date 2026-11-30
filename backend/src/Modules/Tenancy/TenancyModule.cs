@@ -23,6 +23,7 @@ public static class TenancyModule
         services.AddScoped<TenantRegistrationService>();
         services.AddScoped<TenantQueries>();
         services.AddScoped<ITenantDirectory, TenantDirectory>();
+        services.AddScoped<ITenantTimeZone, TenantTimeZone>();
         services.AddScoped<IPlanCatalog, PlanCatalog>();
         services.AddScoped<PlanSeeder>();
         services.AddScoped<IEntitlementService, EntitlementService>();
@@ -33,6 +34,9 @@ public static class TenancyModule
         services.AddScoped<IUsageService>(provider => provider.GetRequiredService<UsageService>());
         services.AddScoped<IUsageLimitEnforcer>(provider => provider.GetRequiredService<UsageService>());
         services.AddScoped<IUsageCounterSource, TeamUsageCounterSource>();
+        services.AddScoped<IUsageCounterStore, UsageCounterStore>();
+        services.AddScoped<UsageCounterRepair>();
+        services.AddHostedService<UsageCounterReconciliationWorker>();
         services.AddScoped<SubscriptionExpiryService>();
         services.AddHostedService<SubscriptionExpiryWorker>();
 

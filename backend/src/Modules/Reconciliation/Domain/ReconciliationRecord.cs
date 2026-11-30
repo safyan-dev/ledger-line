@@ -12,7 +12,8 @@ public enum ReconciliationOutcome
     Overpaid,
     Unmatched,
     Ambiguous,
-    ManuallyMatched
+    ManuallyMatched,
+    PendingCutoff
 }
 
 public enum MatchStrategy
@@ -87,6 +88,17 @@ public sealed class ReconciliationRecord : AggregateRoot, ITenantOwned
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    public int CutoffAttempts { get; private set; }
+
+    public DateTimeOffset? RecheckAfter { get; private set; }
+
+    // The reconcile_request that produced this record. Makes a retried request
+    // idempotent: the unique index on (tenant, payment, request) rejects a
+    // duplicate rather than appending a second record.
+    public Guid? RequestId { get; private set; }
+
+    public void AttachRequest(Guid requestId) => RequestId = requestId;
+
     public static ReconciliationRecord Create(
         Guid paymentId,
         Guid? orderId,
@@ -146,5 +158,114 @@ public sealed class ReconciliationRecord : AggregateRoot, ITenantOwned
             actor));
 
         return record;
+    }
+
+    public bool IsAwaitingCutoff => Outcome == ReconciliationOutcome.PendingCutoff;
+
+    public static ReconciliationRecord CreatePendingCutoff(
+        Guid paymentId,
+        decimal actualAmount,
+        string currency,
+        string reason,
+        DateTimeOffset recheckAfter,
+        AuditActor actor,
+        DateTimeOffset? createdAt = null,
+        Guid? tenantId = null)
+    {
+        var record = Create(
+            paymentId,
+            orderId: null,
+            ReconciliationOutcome.PendingCutoff,
+            MatchStrategy.None,
+            expectedAmount: null,
+            actualAmount,
+            currency,
+            reason,
+            notes: null,
+            actor,
+            createdAt,
+            tenantId);
+
+        record.RecheckAfter = recheckAfter;
+        return record;
+    }
+
+    public void ResolveAfterCutoff(
+        ReconciliationOutcome outcome,
+        MatchStrategy strategy,
+        Guid? orderId,
+        decimal? expectedAmount,
+        string? reason,
+        AuditActor actor)
+    {
+        if (!IsAwaitingCutoff)
+        {
+            throw new DomainException("Only a record awaiting cut-off can be resolved.");
+        }
+
+        if (outcome == ReconciliationOutcome.PendingCutoff)
+        {
+            throw new DomainException("A cut-off resolution requires a settled outcome.");
+        }
+
+        Outcome = outcome;
+        Strategy = strategy;
+        OrderId = orderId;
+        ExpectedAmount = expectedAmount;
+        Difference = expectedAmount is null
+            ? 0m
+            : decimal.Round(ActualAmount - expectedAmount.Value, 2, MidpointRounding.AwayFromZero);
+        Reason = reason;
+        MatchedBy = actor.Name;
+        RecheckAfter = null;
+
+        Raise(new ReconciliationCompleted(
+            Id,
+            PaymentId,
+            orderId,
+            outcome.ToString(),
+            strategy.ToString(),
+            ActualAmount,
+            expectedAmount,
+            Difference,
+            Currency,
+            actor));
+    }
+
+    public void DeferAgain(DateTimeOffset recheckAfter, string reason)
+    {
+        if (!IsAwaitingCutoff)
+        {
+            throw new DomainException("Only a record awaiting cut-off can be deferred again.");
+        }
+
+        CutoffAttempts += 1;
+        RecheckAfter = recheckAfter;
+        Reason = reason;
+    }
+
+    public void ExpireCutoff(string reason, AuditActor actor)
+    {
+        if (!IsAwaitingCutoff)
+        {
+            throw new DomainException("Only a record awaiting cut-off can expire.");
+        }
+
+        Outcome = ReconciliationOutcome.Unmatched;
+        Reason = reason;
+        MatchedBy = actor.Name;
+        RecheckAfter = null;
+
+        Raise(new ReconciliationCompleted(
+            Id,
+            PaymentId,
+            OrderId,
+            ReconciliationOutcome.Unmatched.ToString(),
+            Strategy.ToString(),
+            ActualAmount,
+            ExpectedAmount,
+            Difference,
+            Currency,
+            actor));
     }
 }
