@@ -12,6 +12,8 @@ public sealed class WebhookIngestionOptions
 
     public int OutboxPollMilliseconds { get; set; } = 500;
 
+    public int OutboxConcurrency { get; set; } = 8;
+
     public int MaxAttempts { get; set; } = 5;
 
     public int RetryBaseSeconds { get; set; } = 5;

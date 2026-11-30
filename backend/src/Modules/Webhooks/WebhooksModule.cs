@@ -17,6 +17,8 @@ public static class WebhooksModule
         services.AddCqrsHandlers(typeof(WebhookEvent).Assembly);
         services.AddScoped<IWebhookEventRepository, WebhookEventRepository>();
         services.AddScoped<IWebhookSignatureVerifier, HmacWebhookSignatureVerifier>();
+        services.AddSingleton<IProviderAdapter, DefaultProviderAdapter>();
+        services.AddSingleton<ProviderAdapterRegistry>();
         services.AddSingleton<IWebhookPayloadParser, JsonWebhookPayloadParser>();
         services.AddScoped<IWebhookReporting, WebhookReporting>();
 

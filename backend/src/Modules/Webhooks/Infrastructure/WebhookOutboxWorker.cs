@@ -39,14 +39,22 @@ public sealed class WebhookOutboxWorker(
             using var claimScope = scopeFactory.CreateScope();
             var outbox = claimScope.ServiceProvider.GetRequiredService<IWebhookOutbox>();
             var items = await outbox.ClaimDueAsync(
-                Math.Max(1, options.Value.OutboxBatchSize),
+                BatchSize(),
                 DateTimeOffset.UtcNow,
                 cancellationToken);
 
-            foreach (var item in items)
-            {
-                await ProcessItemAsync(item, cancellationToken);
-            }
+            // Items are already claimed (status = Processing) and each one gets its
+            // own DI scope, so they are independent and safe to run in parallel.
+            // A serial loop here was the throughput ceiling: batch / poll interval
+            // capped the whole pipeline at roughly 40 events per second.
+            await Parallel.ForEachAsync(
+                items,
+                new ParallelOptions
+                {
+                    MaxDegreeOfParallelism = Concurrency(),
+                    CancellationToken = cancellationToken
+                },
+                async (item, token) => await ProcessItemAsync(item, token));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -57,6 +65,10 @@ public sealed class WebhookOutboxWorker(
             logger.LogError(exception, "Webhook outbox polling failed.");
         }
     }
+
+    private int BatchSize() => Math.Max(1, options.Value.OutboxBatchSize);
+
+    private int Concurrency() => Math.Max(1, options.Value.OutboxConcurrency);
 
     private async Task ProcessItemAsync(
         WebhookOutboxItem item,

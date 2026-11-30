@@ -36,6 +36,12 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(order => order.ExpectedAmount)
             .HasPrecision(18, 2);
 
+        // Matches the amount+date fallback strategy in PaymentMatcher, which
+        // filters exactly these four columns over a ±3 day window. Without this
+        // the lookup degrades as order history grows.
+        builder.HasIndex(order => new { order.TenantId, order.ExpectedAmount, order.Currency, order.CreatedAt })
+            .HasDatabaseName("ix_orders_amount_lookup");
+
         builder.Property(order => order.PaidAmount)
             .HasPrecision(18, 2);
 

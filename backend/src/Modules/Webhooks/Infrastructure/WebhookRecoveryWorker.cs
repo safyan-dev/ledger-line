@@ -58,33 +58,46 @@ public sealed class WebhookRecoveryWorker(
                     .ToList();
             }
 
-            foreach (var (id, tenantId) in stuck)
-            {
-                using var scope = scopeFactory.CreateScope();
-                scope.ServiceProvider.GetRequiredService<ITenantContext>()
-                    .Set(new TenantContextSnapshot(tenantId, string.Empty, null, null, false));
-                var dbContext = scope.ServiceProvider.GetRequiredService<IAppDbContext>();
-                var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-                var webhookEvent = await dbContext.Set<WebhookEvent>()
-                    .FirstOrDefaultAsync(candidate => candidate.Id == id, cancellationToken);
-
-                if (webhookEvent is null)
+            // Process concurrently, each item in its own scope. The per-row scope
+            // is required: the tenant context is scoped, and MarkFailed raises a
+            // domain event that writes an audit record, so this cannot collapse
+            // into a set-based UPDATE without losing that trail.
+            await Parallel.ForEachAsync(
+                stuck,
+                new ParallelOptions
                 {
-                    continue;
-                }
-
-                if (webhookEvent.AttemptCount >= Math.Max(1, options.Value.MaxAttempts))
+                    MaxDegreeOfParallelism = Math.Max(1, options.Value.OutboxConcurrency),
+                    CancellationToken = cancellationToken
+                },
+                async (entry, token) =>
                 {
-                    webhookEvent.MarkFailed("processing_interrupted");
-                    await unitOfWork.DispatchDomainEventsAsync(cancellationToken);
-                }
-                else
-                {
-                    webhookEvent.ScheduleRetry("processing_interrupted", DateTimeOffset.UtcNow);
-                }
+                    var (id, tenantId) = entry;
 
-                await unitOfWork.SaveChangesAsync(cancellationToken);
-            }
+                    using var scope = scopeFactory.CreateScope();
+                    scope.ServiceProvider.GetRequiredService<ITenantContext>()
+                        .Set(new TenantContextSnapshot(tenantId, string.Empty, null, null, false));
+                    var dbContext = scope.ServiceProvider.GetRequiredService<IAppDbContext>();
+                    var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+                    var webhookEvent = await dbContext.Set<WebhookEvent>()
+                        .FirstOrDefaultAsync(candidate => candidate.Id == id, token);
+
+                    if (webhookEvent is null)
+                    {
+                        return;
+                    }
+
+                    if (webhookEvent.AttemptCount >= Math.Max(1, options.Value.MaxAttempts))
+                    {
+                        webhookEvent.MarkFailed("processing_interrupted");
+                        await unitOfWork.DispatchDomainEventsAsync(token);
+                    }
+                    else
+                    {
+                        webhookEvent.ScheduleRetry("processing_interrupted", DateTimeOffset.UtcNow);
+                    }
+
+                    await unitOfWork.SaveChangesAsync(token);
+                });
 
             if (stuck.Count > 0)
             {

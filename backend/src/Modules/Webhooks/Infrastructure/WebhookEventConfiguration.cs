@@ -27,6 +27,12 @@ public sealed class WebhookEventConfiguration : IEntityTypeConfiguration<Webhook
         builder.HasIndex(webhookEvent => new { webhookEvent.Status, webhookEvent.NextAttemptAt });
         builder.HasIndex(webhookEvent => webhookEvent.ReceivedAt);
 
+        // The outbox claim only ever looks at Received rows ordered by time, so a
+        // partial index keeps it small regardless of how much history has piled up.
+        builder.HasIndex(webhookEvent => new { webhookEvent.Status, webhookEvent.ReceivedAt })
+            .HasDatabaseName("ix_webhook_events_outbox_claim")
+            .HasFilter("\"status\" = 'Received'");
+
         builder.Property(webhookEvent => webhookEvent.EventType)
             .HasMaxLength(64)
             .IsRequired();
