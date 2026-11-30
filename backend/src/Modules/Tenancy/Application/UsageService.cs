@@ -20,7 +20,9 @@ public sealed class UsageService(
     IEntitlementService entitlements,
     IEnumerable<IUsageCounterSource> counterSources,
     IUnitOfWork unitOfWork,
-    IClock clock) : IUsageService
+    IClock clock,
+    ITenantTimeZone tenantTimeZone,
+    IUsageCounterStore usageCounters) : IUsageService
 {
     private static readonly (UsageMetric Metric, string LimitKey, string DefaultLabel)[] Definitions =
     [
@@ -42,7 +44,7 @@ public sealed class UsageService(
             return null;
         }
 
-        var periodStart = MonthStart(clock.UtcNow);
+        var periodStart = await tenantTimeZone.MonthStartAsync(clock.UtcNow, cancellationToken);
         var periodEnd = periodStart.AddMonths(1);
         var sources = counterSources.ToDictionary(source => source.Metric);
         var metrics = new List<UsageMetricDto>(Definitions.Length);
@@ -122,17 +124,36 @@ public sealed class UsageService(
             return Result.Success();
         }
 
-        var lockKey = $"{tenantId:N}:{metric}";
+        var periodStart = await tenantTimeZone.MonthStartAsync(clock.UtcNow, cancellationToken);
+        var periodKey = periodStart.ToString("yyyy-MM");
 
-        await dbContext.Database.ExecuteSqlInterpolatedAsync(
-            $"SELECT pg_advisory_xact_lock(hashtextextended({lockKey}, 0))",
+        // Team members is a current-count metric, not a monthly tally: a counter
+        // would keep incrementing after a member is removed and drift upward
+        // forever. Only the per-month metrics use the atomic counter.
+        if (metric == UsageMetric.TeamMembers)
+        {
+            var periodEnd = periodStart.AddMonths(1);
+            var current = await source.CountAsync(tenantId, periodStart, periodEnd, cancellationToken);
+
+            return current >= limitValue
+                ? Result.Failure(Error.Forbidden(
+                    "plan.limit_reached",
+                    $"The {limit.Label} limit of {limitValue} for the {entitlement.PlanName} plan has been reached."))
+                : Result.Success();
+        }
+
+        // Atomic reserve: one UPDATE replaces the per-tenant advisory lock and the
+        // COUNT(*). The limit check and the increment happen in the same statement,
+        // so two concurrent writes cannot both take the last slot.
+        var reservation = await usageCounters.TryReserveAsync(
+            tenantId,
+            metric,
+            periodStart,
+            periodKey,
+            limitValue,
             cancellationToken);
 
-        var periodStart = MonthStart(clock.UtcNow);
-        var periodEnd = periodStart.AddMonths(1);
-        var used = await source.CountAsync(tenantId, periodStart, periodEnd, cancellationToken);
-
-        if (used >= limitValue)
+        if (!reservation.Allowed)
         {
             return Result.Failure(Error.Forbidden(
                 "plan.limit_reached",
@@ -146,7 +167,4 @@ public sealed class UsageService(
         string featureKey,
         CancellationToken cancellationToken = default)
         => entitlements.IsFeatureEnabledAsync(featureKey, cancellationToken);
-
-    private static DateTimeOffset MonthStart(DateTimeOffset now)
-        => new(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
 }
