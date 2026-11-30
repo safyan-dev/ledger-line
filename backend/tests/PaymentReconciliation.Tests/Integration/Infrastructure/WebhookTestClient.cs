@@ -164,4 +164,56 @@ internal static class WebhookTestClient
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.EnumerateArray().ToList();
     }
+
+    // Reconciliation runs in a separate worker now, so a payment legitimately
+    // sits at "Received" for a moment after the webhook is processed. Tests wait
+    // for the settled state instead of assuming it is already there.
+    public static async Task<JsonElement> WaitForPaymentAsync(
+        HttpClient client,
+        TestSession session,
+        Guid paymentId,
+        Func<JsonElement, bool> predicate)
+    {
+        JsonElement last = default;
+
+        for (var attempt = 0; attempt < 150; attempt++)
+        {
+            var response = await client.SendAsync(client.Authorized(
+                HttpMethod.Get,
+                $"/api/payments/{paymentId}",
+                session));
+            response.EnsureSuccessStatusCode();
+
+            last = await response.Content.ReadFromJsonAsync<JsonElement>();
+            if (predicate(last))
+            {
+                return last;
+            }
+
+            await Task.Delay(100);
+        }
+
+        throw new TimeoutException(
+            $"Payment {paymentId} did not reach the expected state. Last status: {last.GetProperty("status").GetString()}");
+    }
+
+    public static async Task<IReadOnlyList<JsonElement>> WaitForReconciliationAsync(
+        HttpClient client,
+        TestSession session,
+        Guid paymentId,
+        int expectedRecords = 1)
+    {
+        for (var attempt = 0; attempt < 150; attempt++)
+        {
+            var records = await GetReconciliationAsync(client, session, paymentId);
+            if (records.Count >= expectedRecords)
+            {
+                return records;
+            }
+
+            await Task.Delay(100);
+        }
+
+        throw new TimeoutException($"No reconciliation record appeared for payment {paymentId}.");
+    }
 }

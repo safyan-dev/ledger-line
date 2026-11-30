@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PaymentReconciliation.Modules.Reconciliation.Application;
 using PaymentReconciliation.Modules.Reconciliation.Contracts;
@@ -9,12 +10,21 @@ namespace PaymentReconciliation.Modules.Reconciliation;
 
 public static class ReconciliationModule
 {
-    public static IServiceCollection AddReconciliationModule(this IServiceCollection services)
+    public static IServiceCollection AddReconciliationModule(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         services.AddCqrsHandlers(typeof(ReconciliationRecord).Assembly);
         services.AddScoped<IReconciliationRepository, ReconciliationRepository>();
         services.AddScoped<IPaymentMatcher, PaymentMatcher>();
         services.AddScoped<IReconciliationReporting, ReconciliationReporting>();
+        services.AddScoped<ICutoffPolicy, CutoffPolicy>();
+        services.AddScoped<IReconciliationCutoffProcessor, ReconciliationCutoffProcessor>();
+        services.AddScoped<IReconcileRequestQueue, ReconcileRequestQueue>();
+        services.AddScoped<IReconciliationWorkerProcessor, ReconciliationWorkerProcessor>();
+        services.Configure<ReconciliationCutoffOptions>(configuration.GetSection("Reconciliation:Cutoff"));
+        services.AddHostedService<ReconciliationWorker>();
+        services.AddHostedService<ReconciliationRecheckWorker>();
         return services;
     }
 }

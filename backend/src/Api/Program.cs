@@ -61,7 +61,7 @@ builder.Services.AddSupportModule();
 builder.Services.AddOrdersModule();
 builder.Services.AddPaymentsModule();
 builder.Services.AddWebhooksModule(builder.Configuration);
-builder.Services.AddReconciliationModule();
+builder.Services.AddReconciliationModule(builder.Configuration);
 builder.Services.AddAuditingModule();
 builder.Services.AddReportingModule();
 

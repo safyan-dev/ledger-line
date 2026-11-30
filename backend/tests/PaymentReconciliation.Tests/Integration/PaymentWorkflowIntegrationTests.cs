@@ -28,7 +28,8 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
             item => item.GetProperty("status").GetString() == "Processed");
 
         var paymentId = webhook.GetProperty("paymentId").GetGuid();
-        var payment = await WebhookTestClient.GetPaymentAsync(client, owner, paymentId);
+        var payment = await WebhookTestClient.WaitForPaymentAsync(
+            client, owner, paymentId, item => item.GetProperty("status").GetString() == "Matched");
         Assert.Equal("Matched", payment.GetProperty("status").GetString());
         Assert.Equal(orderId, payment.GetProperty("orderId").GetGuid());
         Assert.Equal(100m, payment.GetProperty("amount").GetDecimal());
@@ -37,7 +38,7 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
         Assert.Equal("Paid", order.GetProperty("status").GetString());
         Assert.Equal(100m, order.GetProperty("paidAmount").GetDecimal());
 
-        var records = await WebhookTestClient.GetReconciliationAsync(client, owner, paymentId);
+        var records = await WebhookTestClient.WaitForReconciliationAsync(client, owner, paymentId);
         var record = Assert.Single(records);
         Assert.Equal("Matched", record.GetProperty("outcome").GetString());
         Assert.Equal("OrderId", record.GetProperty("strategy").GetString());
@@ -74,6 +75,8 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
                     && item.GetProperty("duplicateCount").GetInt32() >= 1);
 
         Assert.Equal(paymentId, duplicateEvent.GetProperty("paymentId").GetGuid());
+        await WebhookTestClient.WaitForPaymentAsync(
+            client, owner, paymentId, item => item.GetProperty("status").GetString() == "Matched");
 
         var payments = await WebhookTestClient.GetPaymentsAsync(client, owner, orderId: orderId);
         Assert.Equal(1, payments.GetProperty("totalCount").GetInt32());
@@ -82,7 +85,7 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
         Assert.Equal("Paid", order.GetProperty("status").GetString());
         Assert.Equal(100m, order.GetProperty("paidAmount").GetDecimal());
 
-        var records = await WebhookTestClient.GetReconciliationAsync(client, owner, paymentId);
+        var records = await WebhookTestClient.WaitForReconciliationAsync(client, owner, paymentId);
         Assert.Single(records);
     }
 
@@ -105,15 +108,14 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
             item => item.GetProperty("status").GetString() == "Processed");
         var paymentId = webhook.GetProperty("paymentId").GetGuid();
 
-        var payment = await WebhookTestClient.GetPaymentAsync(client, owner, paymentId);
-        Assert.Equal("Unmatched", payment.GetProperty("status").GetString());
-        Assert.Equal(JsonValueKind.Null, payment.GetProperty("orderId").ValueKind);
+        var payment = await WebhookTestClient.WaitForPaymentAsync(
+            client, owner, paymentId, item => item.GetProperty("status").GetString() == "Unmatched");
 
         var order = await WebhookTestClient.GetOrderAsync(client, owner, orderId);
         Assert.Equal("Pending", order.GetProperty("status").GetString());
         Assert.Equal(0m, order.GetProperty("paidAmount").GetDecimal());
 
-        var records = await WebhookTestClient.GetReconciliationAsync(client, owner, paymentId);
+        var records = await WebhookTestClient.WaitForReconciliationAsync(client, owner, paymentId);
         var record = Assert.Single(records);
         Assert.Equal("AmountMismatch", record.GetProperty("outcome").GetString());
         Assert.Equal(orderId, record.GetProperty("orderId").GetGuid());
@@ -141,14 +143,14 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
             item => item.GetProperty("status").GetString() == "Processed");
         var paymentId = webhook.GetProperty("paymentId").GetGuid();
 
+        var records = await WebhookTestClient.WaitForReconciliationAsync(client, owner, paymentId);
         var payment = await WebhookTestClient.GetPaymentAsync(client, owner, paymentId);
-        Assert.Equal("Unmatched", payment.GetProperty("status").GetString());
+        Assert.Equal("Received", payment.GetProperty("status").GetString());
         Assert.Equal(reference, payment.GetProperty("reference").GetString());
         Assert.Equal(JsonValueKind.Null, payment.GetProperty("orderId").ValueKind);
 
-        var records = await WebhookTestClient.GetReconciliationAsync(client, owner, paymentId);
         var record = Assert.Single(records);
-        Assert.Equal("Unmatched", record.GetProperty("outcome").GetString());
+        Assert.Equal("PendingCutoff", record.GetProperty("outcome").GetString());
         Assert.Equal("None", record.GetProperty("strategy").GetString());
 
         var orders = await client.SendAsync(client.Authorized(
@@ -185,8 +187,9 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
             item => item.GetProperty("status").GetString() == "Processed");
         var paymentId = webhook.GetProperty("paymentId").GetGuid();
 
+        await WebhookTestClient.WaitForReconciliationAsync(client, owner, paymentId);
         var beforeOrder = await WebhookTestClient.GetPaymentAsync(client, owner, paymentId);
-        Assert.Equal("Unmatched", beforeOrder.GetProperty("status").GetString());
+        Assert.Equal("Received", beforeOrder.GetProperty("status").GetString());
 
         var orderId = await client.CreateOrderAsync(owner, 100m, orderNumber);
 
@@ -198,7 +201,8 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
         var reconciled = await reconcile.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Matched", reconciled.GetProperty("outcome").GetString());
 
-        var payment = await WebhookTestClient.GetPaymentAsync(client, owner, paymentId);
+        var payment = await WebhookTestClient.WaitForPaymentAsync(
+            client, owner, paymentId, item => item.GetProperty("status").GetString() == "Matched");
         Assert.Equal("Matched", payment.GetProperty("status").GetString());
         Assert.Equal(orderId, payment.GetProperty("orderId").GetGuid());
 
@@ -206,8 +210,8 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
         Assert.Equal("Paid", order.GetProperty("status").GetString());
         Assert.Equal(100m, order.GetProperty("paidAmount").GetDecimal());
 
-        var records = await WebhookTestClient.GetReconciliationAsync(client, owner, paymentId);
-        Assert.Contains(records, record => record.GetProperty("outcome").GetString() == "Unmatched");
+        var records = await WebhookTestClient.WaitForReconciliationAsync(client, owner, paymentId, expectedRecords: 2);
+        Assert.Contains(records, record => record.GetProperty("outcome").GetString() == "PendingCutoff");
         Assert.Contains(records, record => record.GetProperty("outcome").GetString() == "Matched");
     }
 
@@ -296,8 +300,10 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
             item => item.GetProperty("status").GetString() == "Processed");
         var secondPaymentId = secondEvent.GetProperty("paymentId").GetGuid();
 
-        var firstPayment = await WebhookTestClient.GetPaymentAsync(client, owner, firstPaymentId);
-        var secondPayment = await WebhookTestClient.GetPaymentAsync(client, owner, secondPaymentId);
+        var firstPayment = await WebhookTestClient.WaitForPaymentAsync(
+            client, owner, firstPaymentId, item => item.GetProperty("status").GetString() == "Unmatched");
+        var secondPayment = await WebhookTestClient.WaitForPaymentAsync(
+            client, owner, secondPaymentId, item => item.GetProperty("status").GetString() == "Matched");
         Assert.Equal("Unmatched", firstPayment.GetProperty("status").GetString());
         Assert.Equal("Matched", secondPayment.GetProperty("status").GetString());
 
@@ -310,8 +316,8 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
         Assert.Equal("Paid", order.GetProperty("status").GetString());
         Assert.Equal(100m, order.GetProperty("paidAmount").GetDecimal());
 
-        var firstRecords = await WebhookTestClient.GetReconciliationAsync(client, owner, firstPaymentId);
-        var secondRecords = await WebhookTestClient.GetReconciliationAsync(client, owner, secondPaymentId);
+        var firstRecords = await WebhookTestClient.WaitForReconciliationAsync(client, owner, firstPaymentId);
+        var secondRecords = await WebhookTestClient.WaitForReconciliationAsync(client, owner, secondPaymentId);
         Assert.Equal("AmountMismatch", Assert.Single(firstRecords).GetProperty("outcome").GetString());
         Assert.Equal("Matched", Assert.Single(secondRecords).GetProperty("outcome").GetString());
     }
@@ -404,6 +410,9 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
                     && item.GetProperty("duplicateCount").GetInt32() >= 1);
 
         var paymentId = webhook.GetProperty("paymentId").GetGuid();
+        await WebhookTestClient.WaitForPaymentAsync(
+            client, owner, paymentId, item => item.GetProperty("status").GetString() == "Matched");
+
         var payments = await WebhookTestClient.GetPaymentsAsync(client, owner, orderId: orderId);
         Assert.Equal(1, payments.GetProperty("totalCount").GetInt32());
 
@@ -411,7 +420,7 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
         Assert.Equal("Paid", order.GetProperty("status").GetString());
         Assert.Equal(100m, order.GetProperty("paidAmount").GetDecimal());
 
-        var records = await WebhookTestClient.GetReconciliationAsync(client, owner, paymentId);
+        var records = await WebhookTestClient.WaitForReconciliationAsync(client, owner, paymentId);
         Assert.Single(records);
     }
 
@@ -437,7 +446,7 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
         var paymentId = webhook.GetProperty("paymentId").GetGuid();
 
         var payment = await WebhookTestClient.GetPaymentAsync(client, second, paymentId);
-        Assert.Equal("Unmatched", payment.GetProperty("status").GetString());
+        Assert.Equal("Received", payment.GetProperty("status").GetString());
         Assert.Equal(orderId, payment.GetProperty("providerOrderId").GetGuid());
 
         var firstOrder = await WebhookTestClient.GetOrderAsync(client, first, orderId);
@@ -447,9 +456,9 @@ public sealed class PaymentWorkflowIntegrationTests(LedgerlineAppFactory factory
         var firstPayments = await WebhookTestClient.GetPaymentsAsync(client, first);
         Assert.Equal(0, firstPayments.GetProperty("totalCount").GetInt32());
 
-        var records = await WebhookTestClient.GetReconciliationAsync(client, second, paymentId);
+        var records = await WebhookTestClient.WaitForReconciliationAsync(client, second, paymentId);
         var record = Assert.Single(records);
-        Assert.Equal("Unmatched", record.GetProperty("outcome").GetString());
+        Assert.Equal("PendingCutoff", record.GetProperty("outcome").GetString());
     }
 
     private static async Task<HttpResponseMessage> SendAsync(

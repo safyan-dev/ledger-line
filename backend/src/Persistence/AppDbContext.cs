@@ -85,6 +85,7 @@ public sealed class AppDbContext(
         ConfigureTenantOwned<Refund>(modelBuilder);
         ConfigureTenantOwned<WebhookEvent>(modelBuilder);
         ConfigureTenantOwned<ReconciliationRecord>(modelBuilder);
+        ConfigureTenantOwned<ReconcileRequest>(modelBuilder);
         ConfigureTenantOwned<AuditLog>(modelBuilder);
         ConfigureTenantOwned<Subscription>(modelBuilder);
         ConfigureTenantOwned<SubscriptionHistory>(modelBuilder);
