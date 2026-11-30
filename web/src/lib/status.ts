@@ -40,6 +40,7 @@ const reconciliationOutcomes: Record<string, StatusMeta> = {
   Unmatched: { label: 'Unmatched', tone: 'warning' },
   Ambiguous: { label: 'Ambiguous', tone: 'warning' },
   ManuallyMatched: { label: 'Manual match', tone: 'info' },
+  PendingCutoff: { label: 'Awaiting cut-off', tone: 'neutral' },
 }
 
 const tenantRoles: Record<string, StatusMeta> = {

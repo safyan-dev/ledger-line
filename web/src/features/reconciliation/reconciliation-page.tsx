@@ -36,6 +36,7 @@ const tabs = [
   { value: 'Overpaid', label: 'Overpaid' },
   { value: 'Ambiguous', label: 'Ambiguous' },
   { value: 'ManuallyMatched', label: 'Manual' },
+  { value: 'PendingCutoff', label: 'Awaiting cut-off' },
 ]
 
 function paymentLink(record: ReconciliationRecordDto) {
