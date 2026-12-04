@@ -22,7 +22,7 @@ const navItems = [
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return cn(
-    'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+    'rounded-md px-3 py-2 text-body-md transition-colors',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
     isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
   )
@@ -36,7 +36,7 @@ function ProductMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          'inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+          'inline-flex items-center gap-1 rounded-md px-3 py-2 text-body-md transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
           isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
         )}

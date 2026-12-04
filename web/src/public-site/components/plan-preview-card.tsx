@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 
 export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: string }) {
   const navigate = useNavigate()
+  const featured = plan.recommended
   const included = plan.features.filter((feature) => feature.included)
   const excluded = plan.features.filter((feature) => !feature.included)
 
@@ -20,44 +21,83 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
   return (
     <Card
       className={cn(
-        'h-full gap-0 border-border/80 py-0 shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
-        plan.recommended && 'border-primary/40 shadow-[0_12px_40px_-24px_rgba(79,70,229,0.6)]',
+        'h-full gap-0 py-0 shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        featured
+          ? 'border-transparent bg-brand-dark text-primary-foreground shadow-[0_18px_50px_-24px_rgba(28,30,84,0.85)]'
+          : 'border-border/80',
         className,
       )}
     >
-      <CardContent className="flex h-full flex-col gap-5 p-6">
+      <CardContent className="flex h-full flex-col gap-5 p-6 sm:p-8">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-lg font-semibold tracking-tight text-foreground">{plan.name}</h3>
-            {plan.recommended ? <Badge variant="secondary">Recommended</Badge> : null}
+            <h3 className={cn('text-heading-lg font-light', featured ? 'text-primary-foreground' : 'text-foreground')}>
+              {plan.name}
+            </h3>
+            {featured ? (
+              <Badge className="border-transparent bg-primary-subdued text-primary-press">Recommended</Badge>
+            ) : null}
           </div>
-          <p className="text-sm text-muted-foreground">{plan.tagline}</p>
+          <p className={cn('text-body-md', featured ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
+            {plan.tagline}
+          </p>
         </div>
 
         <div>
-          <p className="text-2xl font-semibold tracking-tight text-foreground">{plan.priceNote}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{plan.audience}</p>
+          <p
+            className={cn(
+              'text-display-md font-light',
+              featured ? 'text-primary-foreground' : 'text-foreground',
+            )}
+          >
+            {plan.priceNote}
+          </p>
+          <p
+            className={cn('mt-1 text-caption', featured ? 'text-primary-foreground/70' : 'text-muted-foreground')}
+          >
+            {plan.audience}
+          </p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 border-y py-4">
+        <dl
+          className={cn(
+            'grid grid-cols-2 gap-3 border-y py-4',
+            featured ? 'border-primary-foreground/15' : 'border-border',
+          )}
+        >
           {plan.limits.slice(0, 4).map((limit) => (
             <div key={limit.key}>
-              <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{limit.label}</dt>
-              <dd className="mt-0.5 text-sm font-medium text-foreground">{limit.display}</dd>
+              <dt
+                className={cn(
+                  'text-micro uppercase',
+                  featured ? 'text-primary-foreground/70' : 'text-muted-foreground',
+                )}
+              >
+                {limit.label}
+              </dt>
+              <dd className={cn('mt-0.5 text-body-tabular', featured ? 'text-primary-foreground' : 'text-foreground')}>
+                {limit.display}
+              </dd>
             </div>
           ))}
         </dl>
 
-        <ul className="space-y-2 text-sm">
+        <ul className="space-y-2 text-body-md">
           {included.slice(0, 4).map((feature) => (
-            <li key={feature.key} className="flex gap-2 text-muted-foreground">
+            <li
+              key={feature.key}
+              className={cn('flex gap-2', featured ? 'text-primary-foreground/80' : 'text-muted-foreground')}
+            >
               <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
               <span>{feature.label}</span>
             </li>
           ))}
           {excluded.slice(0, 1).map((feature) => (
-            <li key={feature.key} className="flex gap-2 text-muted-foreground/60">
-              <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <li
+              key={feature.key}
+              className={cn('flex gap-2', featured ? 'text-primary-foreground/70' : 'text-muted-foreground')}
+            >
+              <Minus className={cn('mt-0.5 size-4 shrink-0', featured ? 'text-primary-foreground/50' : 'text-muted-foreground/60')} aria-hidden />
               <span>{feature.label}</span>
             </li>
           ))}
@@ -65,7 +105,7 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
 
         <Button
           className="mt-auto w-full"
-          variant={plan.recommended ? 'default' : 'outline'}
+          variant={featured ? 'default' : 'outline'}
           onClick={choose}
         >
           Choose {plan.name}

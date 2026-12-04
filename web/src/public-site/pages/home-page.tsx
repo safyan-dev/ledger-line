@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { fetchPlans } from '@/public-site/api'
 import { FeatureCard } from '@/public-site/components/feature-card'
+import { GradientMesh } from '@/public-site/components/gradient-mesh'
 import { PlanPreviewCard } from '@/public-site/components/plan-preview-card'
 import { ReconciliationDiagram } from '@/public-site/components/reconciliation-diagram'
 import { ScreenPreview } from '@/public-site/components/screen-preview'
@@ -31,18 +32,19 @@ export function HomePage() {
 function Hero() {
   return (
     <section className="relative overflow-hidden border-b border-border/70">
+      <GradientMesh />
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16 lg:pb-24 lg:pt-24">
         <div className="max-w-xl">
-          <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          <p className="inline-flex items-center gap-2 rounded-full bg-primary-subdued px-2.5 py-1 text-micro-cap uppercase text-primary-press">
             <span className="size-1.5 rounded-full bg-primary" aria-hidden />
             Payment operations
           </p>
 
-          <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
+          <h1 className="mt-6 font-light text-[2.25rem] leading-[1.08] tracking-[-0.025em] text-foreground sm:text-display-xl lg:text-display-xxl">
             Take control of your payment reconciliation.
           </h1>
 
-          <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">
+          <p className="mt-5 text-body-lg text-ink-secondary">
             Track payments, match transactions with orders, identify discrepancies, and give your finance
             team a clear view of every payment.
           </p>
@@ -61,7 +63,7 @@ function Hero() {
 
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
             {capabilityHighlights.map((highlight) => (
-              <li key={highlight.label} className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <li key={highlight.label} className="flex items-center gap-2 text-caption text-muted-foreground">
                 <highlight.icon className="size-4 text-primary" aria-hidden />
                 {highlight.label}
               </li>
@@ -87,9 +89,9 @@ function Problems() {
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {problems.map((problem) => (
-            <div key={problem.title} className="rounded-xl border bg-background p-5">
+            <div key={problem.title} className="rounded-lg border bg-background p-5">
               <h3 className="text-sm font-semibold text-foreground">{problem.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{problem.description}</p>
+              <p className="mt-2 text-body-md leading-6 text-muted-foreground">{problem.description}</p>
             </div>
           ))}
         </div>
@@ -153,7 +155,7 @@ function HowItWorks() {
                 </span>
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">{step.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground">{step.description}</p>
+                  <p className="mt-1 text-body-md leading-6 text-muted-foreground">{step.description}</p>
                 </div>
               </li>
             ))}
@@ -210,8 +212,8 @@ function PricingPreview() {
             <Card className="gap-0 border-border/80 py-0">
               <CardContent className="flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-foreground">Plan details are temporarily unavailable.</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="text-body-md font-medium text-foreground">Plan details are temporarily unavailable.</p>
+                  <p className="mt-1 text-body-md text-muted-foreground">
                     You can still create an account and review plans later.
                   </p>
                 </div>
@@ -239,11 +241,11 @@ function FinalCta() {
   return (
     <section>
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="rounded-2xl border bg-card px-6 py-10 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:px-10">
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <div className="rounded-lg border border-ink/10 bg-canvas-cream px-6 py-10 text-center text-ink shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:px-10">
+          <h2 className="text-display-md font-light text-ink sm:text-display-lg">
             Know where every payment stands.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
+          <p className="mx-auto mt-3 max-w-xl text-body-md text-ink-secondary">
             Create a workspace, record your first orders and payments, and let reconciliation show you what
             needs attention.
           </p>

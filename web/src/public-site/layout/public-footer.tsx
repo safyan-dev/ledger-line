@@ -4,18 +4,18 @@ import { BrandMark } from '@/components/brand/brand-mark'
 export function PublicFooter() {
   return (
     <footer className="border-t border-border/80 bg-card">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
           <BrandMark />
-          <p className="max-w-sm text-sm text-muted-foreground">
+          <p className="max-w-sm text-body-md text-muted-foreground">
             A payment reconciliation workspace for teams that need to know which orders are actually paid,
             which payments are still waiting, and why.
           </p>
         </div>
 
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Product</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <p className="text-micro-cap uppercase text-muted-foreground">Product</p>
+          <ul className="mt-3 space-y-2 text-caption">
             <li>
               <Link to="/product" className="text-muted-foreground transition-colors hover:text-foreground">
                 Product overview
@@ -40,8 +40,8 @@ export function PublicFooter() {
         </div>
 
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Account</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <p className="text-micro-cap uppercase text-muted-foreground">Account</p>
+          <ul className="mt-3 space-y-2 text-caption">
             <li>
               <Link to="/about" className="text-muted-foreground transition-colors hover:text-foreground">
                 About
@@ -62,7 +62,7 @@ export function PublicFooter() {
       </div>
 
       <div className="border-t border-border/80">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-5 text-caption text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>Ledgerline · Payment reconciliation</p>
           <p>Support: contact your workspace administrator.</p>
         </div>
