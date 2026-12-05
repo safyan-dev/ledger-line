@@ -13,6 +13,8 @@ public sealed class WebhookOutbox(
     IUnitOfWork unitOfWork,
     ITenantContext tenantContext) : IWebhookOutbox
 {
+    private static readonly string WorkerId = Guid.NewGuid().ToString("N");
+
     public async Task<IReadOnlyList<WebhookOutboxItem>> ClaimDueAsync(
         int batchSize,
         DateTimeOffset now,
@@ -30,7 +32,9 @@ public sealed class WebhookOutbox(
             """
             UPDATE webhooks.webhook_events AS events
             SET status = 'Processing',
-                next_attempt_at = NULL
+                next_attempt_at = NULL,
+                claimed_at = @now,
+                claimed_by = @workerId
             WHERE events.id IN (
                 SELECT id
                 FROM webhooks.webhook_events
@@ -44,6 +48,7 @@ public sealed class WebhookOutbox(
             """;
         command.Parameters.AddWithValue("batch", batchSize);
         command.Parameters.AddWithValue("now", now);
+        command.Parameters.AddWithValue("workerId", WorkerId);
 
         var items = new List<WebhookOutboxItem>(batchSize);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);

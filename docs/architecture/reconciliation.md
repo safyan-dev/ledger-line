@@ -67,10 +67,12 @@ ByteByteGo reconciliation post calls this a *temporary break*: the record is
 missing from the current window but appears in the next.
 
 **Deferral applies only when there is no candidate order at all**
-(`Outcome == Unmatched && OrderId is null && Strategy == None`). A definitive
+(`Outcome == Unmatched && OrderId is null && Strategy == None`), and only while
+auto match is enabled. A definitive
 break — amount mismatch, overpayment, currency mismatch, ambiguity — is decided
 immediately and never deferred, because waiting cannot change it; it belongs in
-manual review.
+manual review. A disabled auto match is also definitive: rechecking cannot help
+while matching is off, so the payment goes straight to the review queue.
 
 `PendingCutoff` records carry:
 
@@ -88,6 +90,46 @@ The recheck pass (`ReconciliationCutoffProcessor`, driven by
   and marks the payment unmatched.
 
 Configuration lives under `Reconciliation:Cutoff` in `appsettings.json`.
+
+## Matching rules
+
+The cascade is tenant-configurable. A `reconciliation.reconciliation_settings`
+row per tenant declares the enabled strategies (in order), the amount+date
+window in days, and whether auto match runs at all; an absent row means the
+defaults (OrderId → ExactReference → CustomerAndAmount → AmountAndDate, 3-day
+window, auto match on). Editing is gated by the `reconciliation.advanced` plan
+feature and the Owner role, via `GET/PUT /api/reconciliation/settings`; changes
+are audit-logged as `reconciliation.settings_updated`.
+
+## Review SLA
+
+Open breaks (latest record per payment with outcome Unmatched, AmountMismatch,
+Overpaid or Ambiguous) have a review SLA from `Reconciliation:Sla` (default 48h,
+per-outcome overrides). The dashboard computes `slaBreached` from age vs SLA;
+an hourly worker (`ReviewSlaWorker` + `ReviewSlaProcessor`) escalates breached
+breaks — one `reconciliation.sla_escalations` row per payment per day (unique
+index dedupes, concurrent sweeps rely on the index) — and raises
+`review.sla_breached` audit events.
+
+## Allocation ledger
+
+Order balances are backed by an append-only posting ledger
+(`orders.order_allocations`): every `AllocatePayment` posts an `Allocated` row,
+every refund reversal posts a `Reversed` row, both in the same transaction as
+the balance update. A unique partial index on `(tenant_id, order_id,
+payment_id)` filtered to `Allocated` makes double allocation a 409 at the
+database. A daily sweep (`OrderAllocationRepairWorker`) compares each order's
+`PaidAmount` with the sum of its postings and repairs drift, audit-logging
+`order.allocations_repaired`.
+
+## Queue leases
+
+Both SKIP LOCKED queues stamp `claimed_at`/`claimed_by` on claim. Recovery is
+lease-based: the webhook recovery sweep requeues rows whose lease expired
+(`Reconciliation:Sla`-style `LeaseMinutes` on both ingestion options), and the
+reconciliation worker requeues `Processing` reconcile requests whose lease
+expired before claiming new work. A late worker completing a recovered row
+no-ops on the status transition.
 
 ## Period boundaries
 

@@ -11,6 +11,11 @@ public interface IReconcileRequestQueue
         DateTimeOffset now,
         CancellationToken cancellationToken = default);
 
+    Task<int> RequeueExpiredAsync(
+        int maxAttempts,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default);
+
     Task CompleteAsync(Guid requestId, CancellationToken cancellationToken = default);
 
     Task ScheduleRetryAsync(

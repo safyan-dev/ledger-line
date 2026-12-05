@@ -78,6 +78,10 @@ public sealed class WebhookEvent : AggregateRoot, ITenantOwned
 
     public DateTimeOffset? ProcessedAt { get; private set; }
 
+    public DateTimeOffset? ClaimedAt { get; private set; }
+
+    public string? ClaimedBy { get; private set; }
+
     public static WebhookEvent Create(
         string provider,
         string providerEventId,
@@ -133,6 +137,8 @@ public sealed class WebhookEvent : AggregateRoot, ITenantOwned
         ProcessedAt = processedAt ?? DateTimeOffset.UtcNow;
         NextAttemptAt = null;
         FailureReason = null;
+        ClaimedAt = null;
+        ClaimedBy = null;
         Raise(new WebhookEventProcessed(Id, Provider, ProviderEventId, paymentId));
     }
 
@@ -143,6 +149,8 @@ public sealed class WebhookEvent : AggregateRoot, ITenantOwned
         ProcessedAt = processedAt ?? DateTimeOffset.UtcNow;
         NextAttemptAt = null;
         AttemptCount++;
+        ClaimedAt = null;
+        ClaimedBy = null;
         Raise(new WebhookEventFailed(Id, Provider, ProviderEventId, reason));
     }
 
@@ -153,6 +161,8 @@ public sealed class WebhookEvent : AggregateRoot, ITenantOwned
         ProcessedAt = null;
         NextAttemptAt = nextAttemptAt;
         AttemptCount++;
+        ClaimedAt = null;
+        ClaimedBy = null;
     }
 
     public void MarkIgnored(string reason, DateTimeOffset? processedAt = null)
@@ -160,6 +170,8 @@ public sealed class WebhookEvent : AggregateRoot, ITenantOwned
         Status = WebhookStatus.Ignored;
         FailureReason = reason;
         ProcessedAt = processedAt ?? DateTimeOffset.UtcNow;
+        ClaimedAt = null;
+        ClaimedBy = null;
         Raise(new WebhookEventIgnored(Id, Provider, ProviderEventId, reason));
     }
 
@@ -170,6 +182,8 @@ public sealed class WebhookEvent : AggregateRoot, ITenantOwned
         ConflictCount++;
         LastConflictReason = reason;
         ProcessedAt = processedAt ?? DateTimeOffset.UtcNow;
+        ClaimedAt = null;
+        ClaimedBy = null;
         Raise(new WebhookEventConflict(Id, Provider, ProviderEventId, reason));
     }
 
@@ -179,6 +193,8 @@ public sealed class WebhookEvent : AggregateRoot, ITenantOwned
         FailureReason = null;
         ProcessedAt = null;
         NextAttemptAt = DateTimeOffset.UtcNow;
+        ClaimedAt = null;
+        ClaimedBy = null;
     }
 
     public void RegisterDuplicate()

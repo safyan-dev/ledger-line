@@ -591,6 +591,11 @@ namespace Persistence.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("customer_reference");
 
+                    b.Property<string>("CustomerReferenceNormalized")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("customer_reference_normalized");
+
                     b.Property<string>("Description")
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)")
@@ -606,6 +611,12 @@ namespace Persistence.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("order_number");
+
+                    b.Property<string>("OrderNumberNormalized")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("order_number_normalized");
 
                     b.Property<decimal>("PaidAmount")
                         .HasPrecision(18, 2)
@@ -640,14 +651,86 @@ namespace Persistence.Migrations
                         .HasDatabaseName("ix_orders_tenant_id_customer_reference")
                         .HasFilter("customer_reference IS NOT NULL");
 
+                    b.HasIndex("TenantId", "CustomerReferenceNormalized")
+                        .IsUnique()
+                        .HasDatabaseName("ux_orders_tenant_customer_reference_normalized")
+                        .HasFilter("customer_reference_normalized IS NOT NULL");
+
                     b.HasIndex("TenantId", "OrderNumber")
                         .IsUnique()
                         .HasDatabaseName("ix_orders_tenant_id_order_number");
+
+                    b.HasIndex("TenantId", "OrderNumberNormalized")
+                        .IsUnique()
+                        .HasDatabaseName("ux_orders_tenant_order_number_normalized");
 
                     b.HasIndex("TenantId", "ExpectedAmount", "Currency", "CreatedAt")
                         .HasDatabaseName("ix_orders_amount_lookup");
 
                     b.ToTable("orders", "orders");
+                });
+
+            modelBuilder.Entity("PaymentReconciliation.Modules.Orders.Domain.OrderAllocationPosting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ActorName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("actor_name");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("direction");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_order_allocations");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_order_allocations_tenant_id");
+
+                    b.HasIndex("TenantId", "OrderId")
+                        .HasDatabaseName("ix_order_allocations_order");
+
+                    b.HasIndex("TenantId", "OrderId", "PaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_order_allocations_payment")
+                        .HasFilter("\"direction\" = 'Allocated'");
+
+                    b.ToTable("order_allocations", "orders");
                 });
 
             modelBuilder.Entity("PaymentReconciliation.Modules.Payments.Domain.Payment", b =>
@@ -856,6 +939,15 @@ namespace Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("attempt_count");
 
+                    b.Property<DateTimeOffset?>("ClaimedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("claimed_at");
+
+                    b.Property<string>("ClaimedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("claimed_by");
+
                     b.Property<string>("LastError")
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)")
@@ -885,6 +977,10 @@ namespace Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_reconcile_requests");
+
+                    b.HasIndex("ClaimedAt")
+                        .HasDatabaseName("ix_reconcile_requests_lease_recovery")
+                        .HasFilter("\"status\" = 'Processing'");
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_reconcile_requests_tenant_id");
@@ -1019,12 +1115,101 @@ namespace Persistence.Migrations
                         .HasDatabaseName("ux_reconciliation_records_payment_success")
                         .HasFilter("\"outcome\" IN ('Matched', 'PartiallyMatched', 'ManuallyMatched')");
 
+                    b.HasIndex("TenantId", "PaymentId", "CreatedAt")
+                        .HasDatabaseName("ix_reconciliation_records_payment_created");
+
                     b.HasIndex("TenantId", "PaymentId", "RequestId")
                         .IsUnique()
                         .HasDatabaseName("ux_reconciliation_records_payment_request")
                         .HasFilter("\"request_id\" IS NOT NULL");
 
                     b.ToTable("reconciliation_records", "reconciliation");
+                });
+
+            modelBuilder.Entity("PaymentReconciliation.Modules.Reconciliation.Domain.ReconciliationSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AmountDateWindowDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount_date_window_days");
+
+                    b.Property<bool>("AutoMatchEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_match_enabled");
+
+                    b.Property<string>("EnabledStrategies")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("enabled_strategies");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reconciliation_settings");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_reconciliation_settings_tenant_id");
+
+                    b.ToTable("reconciliation_settings", "reconciliation");
+                });
+
+            modelBuilder.Entity("PaymentReconciliation.Modules.Reconciliation.Domain.ReconciliationSlaEscalation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double>("AgeHours")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("double precision")
+                        .HasColumnName("age_hours");
+
+                    b.Property<DateTimeOffset>("EscalatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("escalated_at");
+
+                    b.Property<DateOnly>("EscalationDate")
+                        .HasColumnType("date")
+                        .HasColumnName("escalation_date");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("outcome");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<double>("SlaHours")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("double precision")
+                        .HasColumnName("sla_hours");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sla_escalations");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_sla_escalations_tenant_id");
+
+                    b.HasIndex("TenantId", "PaymentId", "EscalationDate")
+                        .IsUnique()
+                        .HasDatabaseName("ux_sla_escalations_payment_date");
+
+                    b.ToTable("sla_escalations", "reconciliation");
                 });
 
             modelBuilder.Entity("PaymentReconciliation.Modules.Support.Domain.SupportTicket", b =>
@@ -1799,6 +1984,15 @@ namespace Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("attempt_count");
 
+                    b.Property<DateTimeOffset?>("ClaimedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("claimed_at");
+
+                    b.Property<string>("ClaimedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("claimed_by");
+
                     b.Property<int>("ConflictCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -1884,6 +2078,10 @@ namespace Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_webhook_events");
 
+                    b.HasIndex("ClaimedAt")
+                        .HasDatabaseName("ix_webhook_events_lease_recovery")
+                        .HasFilter("\"status\" = 'Processing'");
+
                     b.HasIndex("ReceivedAt")
                         .HasDatabaseName("ix_webhook_events_received_at");
 
@@ -1908,6 +2106,62 @@ namespace Persistence.Migrations
                         .HasDatabaseName("ix_webhook_events_tenant_id_provider_provider_event_id");
 
                     b.ToTable("webhook_events", "webhooks");
+                });
+
+            modelBuilder.Entity("PaymentReconciliation.SharedKernel.Domain.IdempotencyResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("endpoint");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_hash");
+
+                    b.Property<string>("ResponseKind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("response_kind");
+
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("result_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_idempotency_results");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_idempotency_results_tenant_id");
+
+                    b.HasIndex("TenantId", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ux_idempotency_results_tenant_key");
+
+                    b.ToTable("idempotency_results", "tenancy");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1997,6 +2251,16 @@ namespace Persistence.Migrations
                         .HasConstraintName("fk_orders_tenant_tenant_id");
                 });
 
+            modelBuilder.Entity("PaymentReconciliation.Modules.Orders.Domain.OrderAllocationPosting", b =>
+                {
+                    b.HasOne("PaymentReconciliation.Modules.Tenancy.Domain.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_allocations_tenant_tenant_id");
+                });
+
             modelBuilder.Entity("PaymentReconciliation.Modules.Payments.Domain.Payment", b =>
                 {
                     b.HasOne("PaymentReconciliation.Modules.Tenancy.Domain.Tenant", null)
@@ -2065,6 +2329,26 @@ namespace Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_reconciliation_records_payments_tenant_id_payment_id");
+                });
+
+            modelBuilder.Entity("PaymentReconciliation.Modules.Reconciliation.Domain.ReconciliationSettings", b =>
+                {
+                    b.HasOne("PaymentReconciliation.Modules.Tenancy.Domain.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reconciliation_settings_tenant_tenant_id");
+                });
+
+            modelBuilder.Entity("PaymentReconciliation.Modules.Reconciliation.Domain.ReconciliationSlaEscalation", b =>
+                {
+                    b.HasOne("PaymentReconciliation.Modules.Tenancy.Domain.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sla_escalations_tenant_tenant_id");
                 });
 
             modelBuilder.Entity("PaymentReconciliation.Modules.Support.Domain.SupportTicket", b =>
@@ -2210,6 +2494,16 @@ namespace Persistence.Migrations
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_webhook_events_payments_tenant_id_payment_id");
+                });
+
+            modelBuilder.Entity("PaymentReconciliation.SharedKernel.Domain.IdempotencyResult", b =>
+                {
+                    b.HasOne("PaymentReconciliation.Modules.Tenancy.Domain.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_idempotency_results_tenant_tenant_id");
                 });
 
             modelBuilder.Entity("PaymentReconciliation.Modules.Tenancy.Domain.Plan", b =>

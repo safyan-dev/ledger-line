@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using PaymentReconciliation.Modules.Auditing.Contracts;
 using PaymentReconciliation.Modules.Orders.Contracts;
 using PaymentReconciliation.Modules.Payments.Contracts;
@@ -19,6 +20,7 @@ public sealed class GetDashboardSummaryHandler(
     IWebhookReporting webhooks,
     IAuditReporting audit,
     ITenantTimeZone tenantTimeZone,
+    IOptions<ReconciliationSlaOptions> slaOptions,
     IClock clock)
     : IQueryHandler<GetDashboardSummaryQuery, DashboardSummaryDto>
 {
@@ -46,20 +48,29 @@ public sealed class GetDashboardSummaryHandler(
         var webhooksReceived = await webhooks.CountAsync(cancellationToken);
         var paymentSnapshot = await payments.GetSnapshotAsync(since, todayStart, cancellationToken);
         var reconciliationSnapshot = await reconciliation.GetSnapshotAsync(since, cancellationToken);
+        var opsMetrics = await reconciliation.GetOpsMetricsAsync(now, cancellationToken);
         var recentAudit = await audit.GetRecentAsync(8, cancellationToken);
 
         var records = reconciliationSnapshot.Recent;
 
+        var unmatchedSlaHours = (double?)slaOptions.Value.HoursFor("Unmatched")
+            ?? slaOptions.Value.DefaultHours;
         var reviewQueue = paymentSnapshot.ReviewQueue
-            .Select(item => new ReviewQueueItemDto(
-                item.Id,
-                item.ProviderPaymentId,
-                item.Amount,
-                item.Currency,
-                item.CustomerName,
-                item.Reference,
-                item.ReceivedAt,
-                Math.Max(0, (int)(now - item.ReceivedAt).TotalHours)))
+            .Select(item =>
+            {
+                var ageHours = Math.Max(0, (int)(now - item.ReceivedAt).TotalHours);
+                return new ReviewQueueItemDto(
+                    item.Id,
+                    item.ProviderPaymentId,
+                    item.Amount,
+                    item.Currency,
+                    item.CustomerName,
+                    item.Reference,
+                    item.ReceivedAt,
+                    ageHours,
+                    unmatchedSlaHours,
+                    slaOptions.Value.Enabled && ageHours > unmatchedSlaHours);
+            })
             .ToList();
 
         var records7d = records
@@ -104,6 +115,7 @@ public sealed class GetDashboardSummaryHandler(
         var summary = new DashboardSummaryDto(
             new DashboardKpisDto(
                 matchedRate,
+                opsMetrics.StpRate7d,
                 paymentSnapshot.UnmatchedAmount,
                 paymentSnapshot.PaymentsToday,
                 paymentSnapshot.PendingReview),
@@ -116,6 +128,19 @@ public sealed class GetDashboardSummaryHandler(
                 paymentSnapshot.PendingReview,
                 reconciliationSnapshot.ManualMatches),
             volume,
+            opsMetrics.Daily
+                .Select(point => new OpsDailyPointDto(
+                    point.Date,
+                    point.StpRate,
+                    point.AutoMatched,
+                    point.ManualMatches,
+                    point.Breaks))
+                .ToList(),
+            opsMetrics.Aging
+                .Select(bucket => new BreakAgingBucketDto(bucket.Label, bucket.Count))
+                .ToList(),
+            opsMetrics.OpenBreaks,
+            opsMetrics.OldestOpenBreakHours,
             reviewQueue,
             activity);
 

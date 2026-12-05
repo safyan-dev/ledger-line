@@ -29,6 +29,14 @@ public sealed class OrdersFacade(IOrderRepository repository, IAppDbContext dbCo
         }
 
         order.AllocatePayment(paymentId, new Money(amount, currency), actor);
+        dbContext.Set<OrderAllocationPosting>().Add(OrderAllocationPosting.Post(
+            order.TenantId,
+            order.Id,
+            paymentId,
+            amount,
+            currency,
+            OrderAllocationDirection.Allocated,
+            actor));
 
         return Result.Success(new OrderAllocation(
             order.Id,
@@ -58,6 +66,14 @@ public sealed class OrdersFacade(IOrderRepository repository, IAppDbContext dbCo
         }
 
         order.ReversePayment(paymentId, new Money(amount, currency), actor);
+        dbContext.Set<OrderAllocationPosting>().Add(OrderAllocationPosting.Post(
+            order.TenantId,
+            order.Id,
+            paymentId,
+            amount,
+            currency,
+            OrderAllocationDirection.Reversed,
+            actor));
 
         return Result.Success(new OrderAllocation(
             order.Id,
@@ -81,7 +97,7 @@ public sealed class OrdersFacade(IOrderRepository repository, IAppDbContext dbCo
         var normalized = orderNumber.Trim().ToLowerInvariant();
 
         var candidates = await ToCandidatesAsync(
-            CandidateOrders().Where(order => order.OrderNumber.ToLower() == normalized),
+            CandidateOrders().Where(order => order.OrderNumberNormalized == normalized),
             cancellationToken);
 
         return Result.Success<IReadOnlyList<OrderCandidate>>(candidates);
@@ -103,7 +119,7 @@ public sealed class OrdersFacade(IOrderRepository repository, IAppDbContext dbCo
 
         var candidates = await ToCandidatesAsync(
             CandidateOrders()
-                .Where(order => order.CustomerReference != null && order.CustomerReference.ToLower() == normalizedReference)
+                .Where(order => order.CustomerReferenceNormalized == normalizedReference)
                 .Where(order => order.ExpectedAmount == amount && order.Currency == normalizedCurrency),
             cancellationToken);
 
@@ -114,11 +130,12 @@ public sealed class OrdersFacade(IOrderRepository repository, IAppDbContext dbCo
         decimal amount,
         string currency,
         DateTimeOffset receivedAt,
+        int windowDays,
         CancellationToken cancellationToken = default)
     {
         var normalizedCurrency = currency.Trim().ToUpperInvariant();
-        var from = receivedAt.AddDays(-3);
-        var to = receivedAt.AddDays(3);
+        var from = receivedAt.AddDays(-windowDays);
+        var to = receivedAt.AddDays(windowDays);
 
         var candidates = await ToCandidatesAsync(
             CandidateOrders()
@@ -167,7 +184,7 @@ public sealed class OrdersFacade(IOrderRepository repository, IAppDbContext dbCo
 
         return await dbContext.Set<Order>()
             .AsNoTracking()
-            .Where(order => order.OrderNumber.ToLower().Contains(term))
+            .Where(order => order.OrderNumberNormalized.Contains(term))
             .Select(order => order.Id)
             .ToListAsync(cancellationToken);
     }

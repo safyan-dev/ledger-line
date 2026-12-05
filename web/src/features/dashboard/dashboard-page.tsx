@@ -24,7 +24,7 @@ import { ReviewQueue } from '@/features/dashboard/components/review-queue'
 import { getDashboardSummary } from '@/features/dashboard/api'
 import { getReconciliationRecords } from '@/features/reconciliation/api'
 import { errorMessage } from '@/lib/api-client'
-import { formatAmount, formatPercent } from '@/lib/format'
+import { formatAge, formatAmount, formatPercent } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { DashboardSummary, ReviewQueueItem } from '@/types/api'
 import { qk } from '@/lib/query-keys'
@@ -190,6 +190,11 @@ function OperationalHealth({ data, mismatchCount }: { data: DashboardSummary; mi
         <CardDescription>Matched coverage and the value still waiting on a decision.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-0">
+        <HealthRow
+          label="STP rate · 7d"
+          value={formatPercent(data.kpis.stpRate7d)}
+          hint="Share of payments matched without a person"
+        />
         <HealthRow label="Matched rate · 7d" value={formatPercent(data.kpis.matchedRate7d)} />
         <HealthRow
           label="Unmatched value (raw)"
@@ -198,15 +203,23 @@ function OperationalHealth({ data, mismatchCount }: { data: DashboardSummary; mi
         <HealthRow label="Payments today" value={data.kpis.paymentsToday} />
         <HealthRow label="Manual matches" value={data.flow.manualMatches} />
         <HealthRow label="Amount mismatches" value={mismatchCount ?? '—'} />
+        <HealthRow
+          label="Oldest open break"
+          value={
+            data.oldestOpenBreakHours === null
+              ? '—'
+              : formatAge(data.oldestOpenBreakHours)
+          }
+        />
       </CardContent>
     </Card>
   )
 }
 
-function HealthRow({ label, value }: { label: string; value: ReactNode }) {
+function HealthRow({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-border/60 py-2.5 last:border-0">
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-xs text-muted-foreground" title={hint}>{label}</span>
       <span className="text-sm font-semibold tabular-nums text-foreground">{value}</span>
     </div>
   )

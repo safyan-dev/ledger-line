@@ -5,12 +5,13 @@ using PaymentReconciliation.Modules.Payments.Contracts;
 using PaymentReconciliation.Modules.Payments.Domain;
 using PaymentReconciliation.Persistence.Abstractions;
 using PaymentReconciliation.SharedKernel.Abstractions;
+using PaymentReconciliation.SharedKernel.Domain;
 using PaymentReconciliation.SharedKernel.Cqrs;
 using PaymentReconciliation.SharedKernel.Results;
 
 namespace PaymentReconciliation.Modules.Payments.Application;
 
-public sealed record RefundPaymentCommand(Guid PaymentId, decimal Amount, string Reason)
+public sealed record RefundPaymentCommand(Guid PaymentId, decimal Amount, string Reason, string? IdempotencyKey = null)
     : ICommand<RefundDto>;
 
 public sealed class RefundPaymentValidator : AbstractValidator<RefundPaymentCommand>
@@ -27,13 +28,54 @@ public sealed class RefundPaymentHandler(
     IPaymentRepository paymentRepository,
     IRefundRepository refundRepository,
     IOrdersFacade ordersFacade,
-    ICurrentUser currentUser)
+    ICurrentUser currentUser,
+    IAppDbContext dbContext,
+    ITenantContext tenantContext)
     : ICommandHandler<RefundPaymentCommand, RefundDto>
 {
+    private const string Endpoint = "payments.refund";
+
     public async Task<Result<RefundDto>> Handle(
         RefundPaymentCommand command,
         CancellationToken cancellationToken)
     {
+        var idempotencyKey = command.IdempotencyKey?.Trim();
+        var tenantId = tenantContext.TenantId;
+        string? requestHash = null;
+        if (idempotencyKey is { Length: > 0 } && tenantId is { } idempotentTenantId)
+        {
+            requestHash = IdempotencyResult.HashRequest(command.PaymentId, command.Amount, command.Reason);
+
+            var stored = await dbContext.Set<IdempotencyResult>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(result =>
+                        result.TenantId == idempotentTenantId
+                        && result.Endpoint == Endpoint
+                        && result.Key == idempotencyKey,
+                    cancellationToken);
+            if (stored is not null)
+            {
+                if (stored.RequestHash != requestHash)
+                {
+                    return Result.Failure<RefundDto>(Error.Conflict(
+                        "idempotency.key_reuse",
+                        "This idempotency key was already used with a different request."));
+                }
+
+                var replay = await dbContext.Set<Refund>()
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(candidate => candidate.Id == stored.ResultId, cancellationToken);
+                if (replay is null)
+                {
+                    return Result.Failure<RefundDto>(Error.Conflict(
+                        "idempotency.result_unavailable",
+                        "The original request result is no longer available; use a new idempotency key."));
+                }
+
+                return Result.Success(replay.ToDto());
+            }
+        }
+
         await paymentRepository.LockForUpdateAsync(command.PaymentId, cancellationToken);
 
         var payment = await paymentRepository.GetByIdAsync(command.PaymentId, cancellationToken);
@@ -84,6 +126,17 @@ public sealed class RefundPaymentHandler(
 
         var refund = Refund.Create(payment, command.Amount, command.Reason, actor);
         refundRepository.Add(refund);
+
+        if (idempotencyKey is { Length: > 0 } && tenantId is { } recordedTenantId)
+        {
+            dbContext.Set<IdempotencyResult>().Add(IdempotencyResult.Create(
+                recordedTenantId,
+                idempotencyKey,
+                Endpoint,
+                requestHash!,
+                "refund",
+                refund.Id));
+        }
 
         return Result.Success(refund.ToDto());
     }

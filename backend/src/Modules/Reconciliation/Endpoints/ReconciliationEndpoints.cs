@@ -13,6 +13,11 @@ public sealed record ManualMatchRequest(Guid PaymentId, Guid OrderId, string? No
 
 public sealed record LinkPaymentRequest(Guid OrderId, string? Note);
 
+public sealed record ReconciliationSettingsRequest(
+    bool AutoMatchEnabled,
+    IReadOnlyList<string> EnabledStrategies,
+    int AmountDateWindowDays);
+
 public static class ReconciliationEndpoints
 {
     public static IEndpointRouteBuilder MapReconciliationEndpoints(this IEndpointRouteBuilder app)
@@ -55,13 +60,48 @@ public static class ReconciliationEndpoints
         .WithName("GetReconciliationForPayment")
         .Produces<IReadOnlyList<ReconciliationRecordDto>>();
 
-        group.MapPost("/manual-match", async (
-            ManualMatchRequest request,
+        group.MapGet("/settings", async (
+            IDispatcher dispatcher,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await dispatcher.SendAsync(new GetReconciliationSettingsQuery(), cancellationToken);
+            return result.ToHttpResult();
+        })
+        .WithName("GetReconciliationSettings")
+        .Produces<ReconciliationSettingsDto>();
+
+        group.MapPut("/settings", async (
+            ReconciliationSettingsRequest request,
             IDispatcher dispatcher,
             CancellationToken cancellationToken) =>
         {
             var result = await dispatcher.SendAsync(
-                new ManualMatchCommand(request.PaymentId, request.OrderId, request.Note),
+                new UpdateReconciliationSettingsCommand(
+                    request.AutoMatchEnabled,
+                    request.EnabledStrategies,
+                    request.AmountDateWindowDays),
+                cancellationToken);
+
+            return result.ToHttpResult();
+        })
+        .WithName("UpdateReconciliationSettings")
+        .RequireAuthorization(AuthorizationPolicies.TenantOwner)
+        .Produces<ReconciliationSettingsDto>()
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        group.MapPost("/manual-match", async (
+            ManualMatchRequest request,
+            HttpRequest httpRequest,
+            IDispatcher dispatcher,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new ManualMatchCommand(
+                    request.PaymentId,
+                    request.OrderId,
+                    request.Note,
+                    httpRequest.Headers["Idempotency-Key"].FirstOrDefault()),
                 cancellationToken);
 
             return result.IsSuccess

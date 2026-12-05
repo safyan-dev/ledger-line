@@ -17,6 +17,8 @@ public static class OrdersModule
         services.AddScoped<IOrdersFacade, OrdersFacade>();
         services.AddScoped<IOrderReporting, OrderReporting>();
         services.AddScoped<IUsageCounterSource, OrderUsageCounterSource>();
+        services.AddScoped<OrderAllocationRepair>();
+        services.AddHostedService<OrderAllocationRepairWorker>();
         return services;
     }
 }

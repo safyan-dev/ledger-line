@@ -9,6 +9,7 @@ const tabs: { to: string; label: string; roles?: TenantRole[] }[] = [
   { to: '/settings/team', label: 'Team', roles: ['Owner', 'TenantAdmin'] },
   { to: '/settings/subscription', label: 'Subscription & Usage' },
   { to: '/settings/workspace', label: 'Workspace', roles: ['Owner', 'TenantAdmin'] },
+  { to: '/settings/reconciliation', label: 'Matching rules', roles: ['Owner', 'TenantAdmin'] },
 ]
 
 export function SettingsLayout() {

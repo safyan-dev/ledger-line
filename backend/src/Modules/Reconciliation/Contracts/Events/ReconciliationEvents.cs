@@ -14,3 +14,17 @@ public sealed record ReconciliationCompleted(
     decimal Difference,
     string Currency,
     AuditActor Actor) : DomainEvent;
+
+public sealed record ReconciliationSlaBreached(
+    Guid TenantId,
+    Guid PaymentId,
+    string Outcome,
+    double AgeHours,
+    double SlaHours) : DomainEvent;
+
+public sealed record ReconciliationSettingsUpdated(
+    Guid TenantId,
+    bool AutoMatchEnabled,
+    IReadOnlyList<string> EnabledStrategies,
+    int AmountDateWindowDays,
+    AuditActor Actor) : DomainEvent;

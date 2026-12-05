@@ -16,7 +16,10 @@ public sealed class OrderRepository(IAppDbContext dbContext) : IOrderRepository
     }
 
     public Task<Order?> GetByOrderNumberAsync(string orderNumber, CancellationToken cancellationToken = default)
-        => dbContext.Set<Order>().FirstOrDefaultAsync(order => order.OrderNumber == orderNumber, cancellationToken);
+    {
+        var normalized = orderNumber.Trim().ToLowerInvariant();
+        return dbContext.Set<Order>().FirstOrDefaultAsync(order => order.OrderNumberNormalized == normalized, cancellationToken);
+    }
 
     public Task<Order?> GetByCustomerReferenceAsync(
         string customerReference,
@@ -26,7 +29,7 @@ public sealed class OrderRepository(IAppDbContext dbContext) : IOrderRepository
 
         return dbContext.Set<Order>()
             .FirstOrDefaultAsync(
-                order => order.CustomerReference != null && order.CustomerReference.ToLower() == normalized,
+                order => order.CustomerReferenceNormalized == normalized,
                 cancellationToken);
     }
 

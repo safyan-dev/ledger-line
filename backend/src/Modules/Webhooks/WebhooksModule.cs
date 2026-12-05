@@ -25,6 +25,7 @@ public static class WebhooksModule
         services.Configure<WebhookIngestionOptions>(configuration.GetSection("Webhooks:Ingestion"));
         services.AddScoped<IWebhookEventClaimStore, WebhookEventClaimStore>();
         services.AddScoped<IWebhookOutbox, WebhookOutbox>();
+        services.AddScoped<IWebhookRecoveryProcessor, WebhookRecoveryProcessor>();
         services.AddHostedService<WebhookOutboxWorker>();
         services.AddHostedService<WebhookRecoveryWorker>();
 

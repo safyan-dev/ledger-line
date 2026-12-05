@@ -19,13 +19,26 @@ public sealed class ReconciliationWorkerProcessor(
     public async Task<int> ProcessDueAsync(CancellationToken cancellationToken = default)
     {
         List<ReconcileRequestItem> due;
+        var now = DateTimeOffset.UtcNow;
 
         using (var claimScope = scopeFactory.CreateScope())
         {
             var queue = claimScope.ServiceProvider.GetRequiredService<IReconcileRequestQueue>();
+
+            var recovered = await queue.RequeueExpiredAsync(
+                Math.Max(1, options.Value.MaxAttempts),
+                now,
+                cancellationToken);
+            if (recovered > 0)
+            {
+                logger.LogWarning(
+                    "Recovered {Count} interrupted reconciliation request(s) whose lease expired.",
+                    recovered);
+            }
+
             due = (await queue.ClaimDueAsync(
                 Math.Max(1, options.Value.BatchSize),
-                DateTimeOffset.UtcNow,
+                now,
                 cancellationToken)).ToList();
         }
 

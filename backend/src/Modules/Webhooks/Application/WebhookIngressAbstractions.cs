@@ -8,6 +8,8 @@ public sealed class WebhookIngestionOptions
 
     public int StuckMinutes { get; set; } = 5;
 
+    public int LeaseMinutes { get; set; } = 10;
+
     public int OutboxBatchSize { get; set; } = 20;
 
     public int OutboxPollMilliseconds { get; set; } = 500;

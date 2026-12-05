@@ -42,7 +42,7 @@ public sealed class CutoffPolicy(
     }
 
     public DateTimeOffset NextRecheckAt(DateTimeOffset now)
-        => now.AddMinutes(Math.Max(1, options.Value.WindowMinutes));
+        => now.AddMinutes(Math.Max(1, options.Value.RecheckIntervalMinutes));
 
     private static bool IsNearBoundary(
         DateTimeOffset receivedAt,

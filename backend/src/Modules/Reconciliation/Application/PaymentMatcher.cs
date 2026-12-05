@@ -20,94 +20,128 @@ public sealed record MatchDecision(
     string? OrderNumber,
     decimal? ExpectedAmount,
     int CandidateCount,
-    string? Reason);
+    string? Reason,
+    bool AutoMatchDisabled = false);
 
 public interface IPaymentMatcher
 {
     Task<Result<MatchDecision>> MatchAsync(PaymentMatchInput payment, CancellationToken cancellationToken = default);
 }
 
-public sealed class PaymentMatcher(IOrdersFacade ordersFacade) : IPaymentMatcher
+public sealed class PaymentMatcher(IOrdersFacade ordersFacade, IReconciliationSettingsProvider settingsProvider)
+    : IPaymentMatcher
 {
     public async Task<Result<MatchDecision>> MatchAsync(
         PaymentMatchInput payment,
         CancellationToken cancellationToken = default)
     {
+        var settings = await settingsProvider.GetAsync(cancellationToken);
+
+        if (!settings.AutoMatchEnabled)
+        {
+            return Result.Success(new MatchDecision(
+                MatchStrategy.None,
+                ReconciliationOutcome.Unmatched,
+                OrderId: null,
+                OrderNumber: null,
+                ExpectedAmount: null,
+                CandidateCount: 0,
+                Reason: "Auto match is disabled for this workspace; the payment needs manual review.",
+                AutoMatchDisabled: true));
+        }
+
         string? directOrderFailure = null;
-
-        if (payment.OrderId is { } orderId)
-        {
-            var byOrderId = await ordersFacade.GetCandidateAsync(orderId, cancellationToken);
-            if (byOrderId.IsSuccess)
-            {
-                var decision = Decide(
-                    [byOrderId.Value],
-                    payment,
-                    MatchStrategy.OrderId,
-                    "Provider order id matched.");
-
-                return Result.Success(decision!);
-            }
-
-            directOrderFailure = byOrderId.Error!.Message;
-        }
-
-        if (!string.IsNullOrWhiteSpace(payment.Reference))
-        {
-            var byReference = await ordersFacade.FindCandidatesByOrderNumberAsync(payment.Reference, cancellationToken);
-            if (byReference.IsFailure)
-            {
-                return Result.Failure<MatchDecision>(byReference.Error!);
-            }
-
-            var decision = Decide(byReference.Value, payment, MatchStrategy.ExactReference, "Order number reference matched.");
-            if (decision is not null)
-            {
-                return Result.Success(decision);
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(payment.CustomerReference))
-        {
-            var byCustomer = await ordersFacade.FindCandidatesByCustomerAndAmountAsync(
-                payment.CustomerReference,
-                payment.Amount,
-                payment.Currency,
-                cancellationToken);
-
-            if (byCustomer.IsFailure)
-            {
-                return Result.Failure<MatchDecision>(byCustomer.Error!);
-            }
-
-            var decision = Decide(byCustomer.Value, payment, MatchStrategy.CustomerAndAmount, "Customer reference and amount matched.");
-            if (decision is not null)
-            {
-                return Result.Success(decision);
-            }
-        }
-
         var hasIdentifier = payment.OrderId is not null
                             || !string.IsNullOrWhiteSpace(payment.Reference)
                             || !string.IsNullOrWhiteSpace(payment.CustomerReference);
 
-        if (!hasIdentifier)
+        foreach (var strategy in settings.EnabledStrategies)
         {
-            var byAmount = await ordersFacade.FindCandidatesByAmountAndDateAsync(
-                payment.Amount,
-                payment.Currency,
-                payment.ReceivedAt,
-                cancellationToken);
-
-            if (byAmount.IsFailure)
+            switch (strategy)
             {
-                return Result.Failure<MatchDecision>(byAmount.Error!);
-            }
+                case MatchStrategy.OrderId when payment.OrderId is { } orderId:
+                {
+                    var byOrderId = await ordersFacade.GetCandidateAsync(orderId, cancellationToken);
+                    if (byOrderId.IsSuccess)
+                    {
+                        var decision = Decide(
+                            [byOrderId.Value],
+                            payment,
+                            MatchStrategy.OrderId,
+                            "Provider order id matched.");
 
-            var amountDecision = Decide(byAmount.Value, payment, MatchStrategy.AmountAndDate, "Amount matched an order created within three days.");
-            if (amountDecision is not null)
-            {
-                return Result.Success(amountDecision);
+                        return Result.Success(decision!);
+                    }
+
+                    directOrderFailure = byOrderId.Error!.Message;
+                    break;
+                }
+
+                case MatchStrategy.ExactReference when !string.IsNullOrWhiteSpace(payment.Reference):
+                {
+                    var byReference = await ordersFacade.FindCandidatesByOrderNumberAsync(payment.Reference, cancellationToken);
+                    if (byReference.IsFailure)
+                    {
+                        return Result.Failure<MatchDecision>(byReference.Error!);
+                    }
+
+                    var decision = Decide(byReference.Value, payment, MatchStrategy.ExactReference, "Order number reference matched.");
+                    if (decision is not null)
+                    {
+                        return Result.Success(decision);
+                    }
+
+                    break;
+                }
+
+                case MatchStrategy.CustomerAndAmount when !string.IsNullOrWhiteSpace(payment.CustomerReference):
+                {
+                    var byCustomer = await ordersFacade.FindCandidatesByCustomerAndAmountAsync(
+                        payment.CustomerReference,
+                        payment.Amount,
+                        payment.Currency,
+                        cancellationToken);
+
+                    if (byCustomer.IsFailure)
+                    {
+                        return Result.Failure<MatchDecision>(byCustomer.Error!);
+                    }
+
+                    var decision = Decide(byCustomer.Value, payment, MatchStrategy.CustomerAndAmount, "Customer reference and amount matched.");
+                    if (decision is not null)
+                    {
+                        return Result.Success(decision);
+                    }
+
+                    break;
+                }
+
+                case MatchStrategy.AmountAndDate when !hasIdentifier:
+                {
+                    var byAmount = await ordersFacade.FindCandidatesByAmountAndDateAsync(
+                        payment.Amount,
+                        payment.Currency,
+                        payment.ReceivedAt,
+                        settings.AmountDateWindowDays,
+                        cancellationToken);
+
+                    if (byAmount.IsFailure)
+                    {
+                        return Result.Failure<MatchDecision>(byAmount.Error!);
+                    }
+
+                    var amountDecision = Decide(
+                        byAmount.Value,
+                        payment,
+                        MatchStrategy.AmountAndDate,
+                        $"Amount matched an order created within {settings.AmountDateWindowDays} days.");
+                    if (amountDecision is not null)
+                    {
+                        return Result.Success(amountDecision);
+                    }
+
+                    break;
+                }
             }
         }
 

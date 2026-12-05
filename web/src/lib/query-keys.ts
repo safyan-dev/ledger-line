@@ -45,6 +45,7 @@ export const qk = {
     scoped('reconciliation', tenantId, ['payment', paymentId] as const),
   reconciliationForOrder: (tenantId: TenantId, orderId: string | null | undefined) =>
     scoped('reconciliation', tenantId, ['order', orderId] as const),
+  reconciliationSettings: (tenantId: TenantId) => scoped('reconciliation', tenantId, ['settings'] as const),
 
   webhooks: <T extends Record<string, unknown>>(tenantId: TenantId, filters: T) =>
     scoped('webhooks', tenantId, [filters] as const),

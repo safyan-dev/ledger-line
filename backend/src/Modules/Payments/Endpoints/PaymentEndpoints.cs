@@ -57,6 +57,7 @@ public static class PaymentEndpoints
 
         group.MapPost("/", async (
             RecordPaymentRequest request,
+            HttpRequest httpRequest,
             IDispatcher dispatcher,
             CancellationToken cancellationToken) =>
         {
@@ -68,7 +69,8 @@ public static class PaymentEndpoints
                 request.CustomerName,
                 request.CustomerReference,
                 request.Reference,
-                request.ReceivedAt);
+                request.ReceivedAt,
+                httpRequest.Headers["Idempotency-Key"].FirstOrDefault());
 
             var result = await dispatcher.SendAsync(command, cancellationToken);
 
@@ -78,16 +80,22 @@ public static class PaymentEndpoints
         })
         .WithName("RecordPayment")
         .Produces<PaymentDto>(StatusCodes.Status201Created)
-        .ProducesProblem(StatusCodes.Status400BadRequest);
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapPost("/{id:guid}/refunds", async (
             Guid id,
             RefundPaymentRequest request,
+            HttpRequest httpRequest,
             IDispatcher dispatcher,
             CancellationToken cancellationToken) =>
         {
             var result = await dispatcher.SendAsync(
-                new RefundPaymentCommand(id, request.Amount, request.Reason),
+                new RefundPaymentCommand(
+                    id,
+                    request.Amount,
+                    request.Reason,
+                    httpRequest.Headers["Idempotency-Key"].FirstOrDefault()),
                 cancellationToken);
 
             return result.IsSuccess

@@ -18,6 +18,14 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         builder.HasIndex(order => new { order.TenantId, order.OrderNumber }).IsUnique();
 
+        builder.Property(order => order.OrderNumberNormalized)
+            .HasMaxLength(32)
+            .IsRequired();
+
+        builder.HasIndex(order => new { order.TenantId, order.OrderNumberNormalized })
+            .HasDatabaseName("ux_orders_tenant_order_number_normalized")
+            .IsUnique();
+
         builder.Property(order => order.CustomerName)
             .HasMaxLength(160)
             .IsRequired();
@@ -25,10 +33,18 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(order => order.CustomerReference)
             .HasMaxLength(64);
 
+        builder.Property(order => order.CustomerReferenceNormalized)
+            .HasMaxLength(64);
+
         // Enforce reference uniqueness
         builder.HasIndex(order => new { order.TenantId, order.CustomerReference })
             .IsUnique()
             .HasFilter("customer_reference IS NOT NULL");
+
+        builder.HasIndex(order => new { order.TenantId, order.CustomerReferenceNormalized })
+            .HasDatabaseName("ux_orders_tenant_customer_reference_normalized")
+            .IsUnique()
+            .HasFilter("customer_reference_normalized IS NOT NULL");
 
         builder.Property(order => order.Description)
             .HasMaxLength(400);

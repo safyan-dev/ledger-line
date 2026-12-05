@@ -10,6 +10,8 @@ public sealed class ReconciliationCutoffOptions
 
     public int RecheckIntervalMinutes { get; set; } = 15;
 
+    public int LeaseMinutes { get; set; } = 10;
+
     public int BatchSize { get; set; } = 50;
 
     public int PollMilliseconds { get; set; } = 500;

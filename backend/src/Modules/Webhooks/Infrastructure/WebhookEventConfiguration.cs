@@ -57,6 +57,13 @@ public sealed class WebhookEventConfiguration : IEntityTypeConfiguration<Webhook
         builder.Property(webhookEvent => webhookEvent.LastConflictReason)
             .HasMaxLength(400);
 
+        builder.Property(webhookEvent => webhookEvent.ClaimedBy)
+            .HasMaxLength(64);
+
+        builder.HasIndex(webhookEvent => webhookEvent.ClaimedAt)
+            .HasDatabaseName("ix_webhook_events_lease_recovery")
+            .HasFilter("\"status\" = 'Processing'");
+
         builder.Property(webhookEvent => webhookEvent.Status)
             .HasConversion<string>()
             .HasMaxLength(32)

@@ -18,6 +18,7 @@ using PaymentReconciliation.Modules.Webhooks.Domain;
 using PaymentReconciliation.Modules.Webhooks.Infrastructure;
 using PaymentReconciliation.Persistence.Abstractions;
 using PaymentReconciliation.SharedKernel.Abstractions;
+using PaymentReconciliation.SharedKernel.Domain;
 
 namespace PaymentReconciliation.Persistence;
 
@@ -81,11 +82,15 @@ public sealed class AppDbContext(
     private static void ConfigureTenantOwnership(ModelBuilder modelBuilder)
     {
         ConfigureTenantOwned<Order>(modelBuilder, hasAlternateKey: true);
+        ConfigureTenantOwned<OrderAllocationPosting>(modelBuilder);
         ConfigureTenantOwned<Payment>(modelBuilder, hasAlternateKey: true);
         ConfigureTenantOwned<Refund>(modelBuilder);
         ConfigureTenantOwned<WebhookEvent>(modelBuilder);
         ConfigureTenantOwned<ReconciliationRecord>(modelBuilder);
         ConfigureTenantOwned<ReconcileRequest>(modelBuilder);
+        ConfigureTenantOwned<ReconciliationSlaEscalation>(modelBuilder);
+        ConfigureTenantOwned<ReconciliationSettings>(modelBuilder);
+        ConfigureTenantOwned<IdempotencyResult>(modelBuilder);
         ConfigureTenantOwned<AuditLog>(modelBuilder);
         ConfigureTenantOwned<Subscription>(modelBuilder);
         ConfigureTenantOwned<SubscriptionHistory>(modelBuilder);
@@ -160,6 +165,8 @@ public sealed class AppDbContext(
     {
         modelBuilder.Entity<Order>()
             .HasQueryFilter(order => CurrentTenantId != null && order.TenantId == CurrentTenantId);
+        modelBuilder.Entity<OrderAllocationPosting>()
+            .HasQueryFilter(allocation => CurrentTenantId != null && allocation.TenantId == CurrentTenantId);
         modelBuilder.Entity<Payment>()
             .HasQueryFilter(payment => CurrentTenantId != null && payment.TenantId == CurrentTenantId);
         modelBuilder.Entity<Refund>()
@@ -168,6 +175,12 @@ public sealed class AppDbContext(
             .HasQueryFilter(webhookEvent => CurrentTenantId != null && webhookEvent.TenantId == CurrentTenantId);
         modelBuilder.Entity<ReconciliationRecord>()
             .HasQueryFilter(record => CurrentTenantId != null && record.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ReconciliationSlaEscalation>()
+            .HasQueryFilter(escalation => CurrentTenantId != null && escalation.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ReconciliationSettings>()
+            .HasQueryFilter(settings => CurrentTenantId != null && settings.TenantId == CurrentTenantId);
+        modelBuilder.Entity<IdempotencyResult>()
+            .HasQueryFilter(result => CurrentTenantId != null && result.TenantId == CurrentTenantId);
         modelBuilder.Entity<AuditLog>()
             .HasQueryFilter(log => CurrentTenantId != null && log.TenantId == CurrentTenantId);
         modelBuilder.Entity<Subscription>()

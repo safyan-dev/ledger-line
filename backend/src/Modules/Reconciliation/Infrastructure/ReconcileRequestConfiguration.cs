@@ -20,6 +20,13 @@ public sealed class ReconcileRequestConfiguration : IEntityTypeConfiguration<Rec
         builder.Property(request => request.LastError)
             .HasMaxLength(400);
 
+        builder.Property(request => request.ClaimedBy)
+            .HasMaxLength(64);
+
+        builder.HasIndex(request => request.ClaimedAt)
+            .HasDatabaseName("ix_reconcile_requests_lease_recovery")
+            .HasFilter("\"status\" = 'Processing'");
+
         // One open request per payment: a retried webhook must not queue a
         // second reconciliation for the same payment.
         builder.HasIndex(request => new { request.TenantId, request.PaymentId })

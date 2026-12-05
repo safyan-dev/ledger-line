@@ -33,6 +33,9 @@ public sealed class ReconciliationRecordConfiguration : IEntityTypeConfiguration
         builder.HasIndex(record => new { record.TenantId, record.CreatedAt })
             .HasDatabaseName("ix_reconciliation_records_tenant_created");
 
+        builder.HasIndex(record => new { record.TenantId, record.PaymentId, record.CreatedAt })
+            .HasDatabaseName("ix_reconciliation_records_payment_created");
+
         builder.HasIndex(record => new { record.Outcome, record.RecheckAfter })
             .HasDatabaseName("ix_reconciliation_records_cutoff_recheck")
             .HasFilter("\"outcome\" = 'PendingCutoff'");

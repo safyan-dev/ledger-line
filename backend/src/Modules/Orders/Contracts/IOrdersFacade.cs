@@ -35,6 +35,7 @@ public interface IOrdersFacade
         decimal amount,
         string currency,
         DateTimeOffset receivedAt,
+        int windowDays,
         CancellationToken cancellationToken = default);
 
     Task<Result<OrderCandidate>> GetCandidateAsync(Guid orderId, CancellationToken cancellationToken = default);

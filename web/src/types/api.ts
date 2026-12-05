@@ -149,6 +149,7 @@ export type AuditLogDto = {
 
 export type DashboardKpis = {
   matchedRate7d: number
+  stpRate7d: number
   unmatchedAmount: number
   paymentsToday: number
   pendingReview: number
@@ -171,6 +172,19 @@ export type VolumePoint = {
   manualAmount: number
 }
 
+export type OpsDailyPoint = {
+  date: string
+  stpRate: number
+  autoMatched: number
+  manualMatches: number
+  breaks: number
+}
+
+export type BreakAgingBucket = {
+  label: string
+  count: number
+}
+
 export type ReviewQueueItem = {
   paymentId: string
   providerPaymentId: string
@@ -180,6 +194,8 @@ export type ReviewQueueItem = {
   reference: string | null
   receivedAt: string
   ageHours: number
+  slaHours: number
+  slaBreached: boolean
 }
 
 export type ActivityItem = {
@@ -197,8 +213,18 @@ export type DashboardSummary = {
   kpis: DashboardKpis
   flow: DashboardFlow
   volume: VolumePoint[]
+  opsDaily: OpsDailyPoint[]
+  aging: BreakAgingBucket[]
+  openBreaks: number
+  oldestOpenBreakHours: number | null
   reviewQueue: ReviewQueueItem[]
   recentActivity: ActivityItem[]
+}
+
+export type ReconciliationSettings = {
+  autoMatchEnabled: boolean
+  enabledStrategies: string[]
+  amountDateWindowDays: number
 }
 
 export type TenantSettingsDto = {

@@ -256,3 +256,71 @@ public sealed class OrderPaymentReversedAuditHandler(IAuditLogRepository reposit
         return Task.FromResult(Result.Success());
     }
 }
+
+public sealed class OrderAllocationsRepairedAuditHandler(IAuditLogRepository repository)
+    : IDomainEventHandler<OrderAllocationsRepaired>
+{
+    public Task<Result> HandleAsync(OrderAllocationsRepaired domainEvent, CancellationToken cancellationToken)
+    {
+        repository.Add(AuditLog.Create(
+            domainEvent.Actor,
+            "order.allocations_repaired",
+            "orders",
+            "Order",
+            domainEvent.OrderId,
+            $"Order {domainEvent.OrderNumber} paid amount recomputed from its allocation ledger to {domainEvent.Currency} {domainEvent.RecomputedPaidAmount:N2} after a control-total mismatch.",
+            new
+            {
+                domainEvent.RecomputedPaidAmount,
+                domainEvent.Currency
+            }));
+
+        return Task.FromResult(Result.Success());
+    }
+}
+
+public sealed class ReconciliationSlaBreachedAuditHandler(IAuditLogRepository repository)
+    : IDomainEventHandler<ReconciliationSlaBreached>
+{
+    public Task<Result> HandleAsync(ReconciliationSlaBreached domainEvent, CancellationToken cancellationToken)
+    {
+        repository.Add(AuditLog.Create(
+            AuditActor.System,
+            "review.sla_breached",
+            "reconciliation",
+            "Payment",
+            domainEvent.PaymentId,
+            $"Payment break ({domainEvent.Outcome}) is {domainEvent.AgeHours:N0}h old, past its {domainEvent.SlaHours:N0}h review SLA; it needs a decision.",
+            new
+            {
+                domainEvent.Outcome,
+                domainEvent.AgeHours,
+                domainEvent.SlaHours
+            }));
+
+        return Task.FromResult(Result.Success());
+    }
+}
+
+public sealed class ReconciliationSettingsUpdatedAuditHandler(IAuditLogRepository repository)
+    : IDomainEventHandler<ReconciliationSettingsUpdated>
+{
+    public Task<Result> HandleAsync(ReconciliationSettingsUpdated domainEvent, CancellationToken cancellationToken)
+    {
+        repository.Add(AuditLog.Create(
+            domainEvent.Actor,
+            "reconciliation.settings_updated",
+            "reconciliation",
+            "Tenant",
+            domainEvent.TenantId,
+            $"Reconciliation settings updated: auto match {(domainEvent.AutoMatchEnabled ? "enabled" : "disabled")}, strategies {string.Join(" → ", domainEvent.EnabledStrategies)}, amount+date window {domainEvent.AmountDateWindowDays} days.",
+            new
+            {
+                domainEvent.AutoMatchEnabled,
+                domainEvent.EnabledStrategies,
+                domainEvent.AmountDateWindowDays
+            }));
+
+        return Task.FromResult(Result.Success());
+    }
+}

@@ -15,8 +15,6 @@ public enum OrderStatus
 
 public sealed class Order : AggregateRoot, ITenantOwned
 {
-    private readonly HashSet<Guid> _allocatedPaymentIds = [];
-
     private Order()
     {
     }
@@ -32,8 +30,10 @@ public sealed class Order : AggregateRoot, ITenantOwned
         : base(id)
     {
         OrderNumber = orderNumber;
+        OrderNumberNormalized = orderNumber.Trim().ToLowerInvariant();
         CustomerName = customerName;
         CustomerReference = customerReference;
+        CustomerReferenceNormalized = customerReference?.Trim().ToLowerInvariant();
         Description = description;
         ExpectedAmount = expectedAmount.Amount;
         Currency = expectedAmount.Currency;
@@ -45,11 +45,15 @@ public sealed class Order : AggregateRoot, ITenantOwned
 
     public string OrderNumber { get; private set; } = string.Empty;
 
+    public string OrderNumberNormalized { get; private set; } = string.Empty;
+
     public Guid TenantId { get; private set; }
 
     public string CustomerName { get; private set; } = string.Empty;
 
     public string? CustomerReference { get; private set; }
+
+    public string? CustomerReferenceNormalized { get; private set; }
 
     public string? Description { get; private set; }
 
@@ -108,11 +112,6 @@ public sealed class Order : AggregateRoot, ITenantOwned
 
     public void AllocatePayment(Guid paymentId, Money payment, AuditActor actor)
     {
-        if (_allocatedPaymentIds.Contains(paymentId))
-        {
-            return;
-        }
-
         if (Status == OrderStatus.Cancelled)
         {
             throw new DomainException($"Order {OrderNumber} is cancelled and cannot receive payments.");
@@ -130,7 +129,6 @@ public sealed class Order : AggregateRoot, ITenantOwned
 
         var previousStatus = Status;
         PaidAmount = decimal.Round(PaidAmount + payment.Amount, 2, MidpointRounding.AwayFromZero);
-        _allocatedPaymentIds.Add(paymentId);
         Status = ComputeStatus();
         UpdatedAt = DateTimeOffset.UtcNow;
 
@@ -204,6 +202,20 @@ public sealed class Order : AggregateRoot, ITenantOwned
         Status = OrderStatus.Cancelled;
         UpdatedAt = DateTimeOffset.UtcNow;
         Raise(new OrderCancelled(Id, OrderNumber, reason, actor));
+    }
+
+    public void ApplyPostedTotal(decimal postedTotal, AuditActor actor)
+    {
+        var recomputed = decimal.Round(postedTotal, 2, MidpointRounding.AwayFromZero);
+        if (recomputed == PaidAmount)
+        {
+            return;
+        }
+
+        PaidAmount = recomputed;
+        Status = ComputeStatus();
+        UpdatedAt = DateTimeOffset.UtcNow;
+        Raise(new OrderAllocationsRepaired(Id, OrderNumber, PaidAmount, Currency, actor));
     }
 
     private OrderStatus ComputeStatus()

@@ -52,3 +52,10 @@ public sealed record OrderPaymentReversed(
     string Currency,
     string Status,
     AuditActor Actor) : DomainEvent;
+
+public sealed record OrderAllocationsRepaired(
+    Guid OrderId,
+    string OrderNumber,
+    decimal RecomputedPaidAmount,
+    string Currency,
+    AuditActor Actor) : DomainEvent;

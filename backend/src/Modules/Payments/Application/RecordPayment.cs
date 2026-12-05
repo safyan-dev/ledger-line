@@ -1,9 +1,11 @@
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PaymentReconciliation.Modules.Payments.Application;
 using PaymentReconciliation.Modules.Payments.Contracts;
 using PaymentReconciliation.Modules.Payments.Domain;
 using PaymentReconciliation.Modules.Tenancy.Contracts;
+using PaymentReconciliation.Persistence.Abstractions;
 using PaymentReconciliation.SharedKernel.Abstractions;
 using PaymentReconciliation.SharedKernel.Cqrs;
 using PaymentReconciliation.SharedKernel.Domain;
@@ -19,7 +21,8 @@ public sealed record RecordPaymentCommand(
     string? CustomerName,
     string? CustomerReference,
     string? Reference,
-    DateTimeOffset? ReceivedAt) : ICommand<PaymentDto>;
+    DateTimeOffset? ReceivedAt,
+    string? IdempotencyKey = null) : ICommand<PaymentDto>;
 
 public sealed class RecordPaymentValidator : AbstractValidator<RecordPaymentCommand>
 {
@@ -40,9 +43,12 @@ public sealed class RecordPaymentHandler(
     ICurrentUser currentUser,
     ITenantContext tenantContext,
     IUsageLimitEnforcer usage,
+    IAppDbContext dbContext,
     ILogger<RecordPaymentHandler> logger)
     : ICommandHandler<RecordPaymentCommand, PaymentDto>
 {
+    private const string Endpoint = "payments.record";
+
     public async Task<Result<PaymentDto>> Handle(RecordPaymentCommand command, CancellationToken cancellationToken)
     {
         var provider = string.IsNullOrWhiteSpace(command.Provider) ? "manual" : command.Provider.Trim().ToLowerInvariant();
@@ -61,6 +67,48 @@ public sealed class RecordPaymentHandler(
             "Recording payment {ProviderPaymentId} from {Provider}.",
             providerPaymentId,
             provider);
+
+        var idempotencyKey = command.IdempotencyKey?.Trim();
+        var tenantId = tenantContext.TenantId;
+        string? requestHash = null;
+        if (idempotencyKey is { Length: > 0 } && tenantId is { } idempotentTenantId)
+        {
+            // Hash the fields as the client sent them: the normalized provider
+            // payment id is generated per attempt and would never replay.
+            requestHash = IdempotencyResult.HashRequest(
+                command.Provider, command.ProviderPaymentId, command.Amount, command.Currency,
+                command.CustomerName, command.CustomerReference, command.Reference, command.ReceivedAt);
+
+            var stored = await dbContext.Set<IdempotencyResult>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(result =>
+                        result.TenantId == idempotentTenantId
+                        && result.Endpoint == Endpoint
+                        && result.Key == idempotencyKey,
+                    cancellationToken);
+            if (stored is not null)
+            {
+                if (stored.RequestHash != requestHash)
+                {
+                    return Result.Failure<PaymentDto>(Error.Conflict(
+                        "idempotency.key_reuse",
+                        "This idempotency key was already used with a different request."));
+                }
+
+                var replay = await repository.GetByIdAsync(stored.ResultId, cancellationToken);
+                if (replay is null)
+                {
+                    return Result.Failure<PaymentDto>(Error.Conflict(
+                        "idempotency.result_unavailable",
+                        "The original request result is no longer available; use a new idempotency key."));
+                }
+
+                logger.LogInformation(
+                    "Replaying idempotent payment record for key {IdempotencyKey}.",
+                    idempotencyKey);
+                return Result.Success(replay.ToDto());
+            }
+        }
 
         var existing = await repository.GetByProviderPaymentIdAsync(provider, providerPaymentId, cancellationToken);
         if (existing is not null)
@@ -90,6 +138,17 @@ public sealed class RecordPaymentHandler(
             tenantId: tenantContext.TenantId);
 
         repository.Add(payment);
+
+        if (idempotencyKey is { Length: > 0 } && tenantId is { } recordedTenantId)
+        {
+            dbContext.Set<IdempotencyResult>().Add(IdempotencyResult.Create(
+                recordedTenantId,
+                idempotencyKey,
+                Endpoint,
+                requestHash!,
+                "payment",
+                payment.Id));
+        }
 
         logger.LogInformation(
             "Payment {ProviderPaymentId} recorded as {PaymentId}.",

@@ -1,15 +1,18 @@
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using PaymentReconciliation.Modules.Orders.Contracts;
 using PaymentReconciliation.Modules.Payments.Contracts;
 using PaymentReconciliation.Modules.Reconciliation.Contracts;
 using PaymentReconciliation.Modules.Reconciliation.Domain;
+using PaymentReconciliation.Persistence.Abstractions;
 using PaymentReconciliation.SharedKernel.Abstractions;
+using PaymentReconciliation.SharedKernel.Domain;
 using PaymentReconciliation.SharedKernel.Cqrs;
 using PaymentReconciliation.SharedKernel.Results;
 
 namespace PaymentReconciliation.Modules.Reconciliation.Application;
 
-public sealed record ManualMatchCommand(Guid PaymentId, Guid OrderId, string? Note)
+public sealed record ManualMatchCommand(Guid PaymentId, Guid OrderId, string? Note, string? IdempotencyKey = null)
     : ICommand<ReconciliationRecordDto>;
 
 public sealed class ManualMatchValidator : AbstractValidator<ManualMatchCommand>
@@ -28,9 +31,12 @@ public sealed class ManualMatchHandler(
     IReconciliationRepository repository,
     ICurrentUser currentUser,
     ITenantContext tenantContext,
-    IFeatureGate featureGate)
+    IFeatureGate featureGate,
+    IAppDbContext dbContext)
     : ICommandHandler<ManualMatchCommand, ReconciliationRecordDto>
 {
+    private const string Endpoint = "reconciliation.manual-match";
+
     public async Task<Result<ReconciliationRecordDto>> Handle(
         ManualMatchCommand command,
         CancellationToken cancellationToken)
@@ -39,6 +45,52 @@ public sealed class ManualMatchHandler(
         if (feature.IsFailure)
         {
             return Result.Failure<ReconciliationRecordDto>(feature.Error!);
+        }
+
+        var idempotencyKey = command.IdempotencyKey?.Trim();
+        var tenantId = tenantContext.TenantId;
+        string? requestHash = null;
+        if (idempotencyKey is { Length: > 0 } && tenantId is { } idempotentTenantId)
+        {
+            requestHash = IdempotencyResult.HashRequest(command.PaymentId, command.OrderId, command.Note);
+
+            var stored = await dbContext.Set<IdempotencyResult>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(result =>
+                        result.TenantId == idempotentTenantId
+                        && result.Endpoint == Endpoint
+                        && result.Key == idempotencyKey,
+                    cancellationToken);
+            if (stored is not null)
+            {
+                if (stored.RequestHash != requestHash)
+                {
+                    return Result.Failure<ReconciliationRecordDto>(Error.Conflict(
+                        "idempotency.key_reuse",
+                        "This idempotency key was already used with a different request."));
+                }
+
+                var replay = await dbContext.Set<ReconciliationRecord>()
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(candidate => candidate.Id == stored.ResultId, cancellationToken);
+                if (replay is null)
+                {
+                    return Result.Failure<ReconciliationRecordDto>(Error.Conflict(
+                        "idempotency.result_unavailable",
+                        "The original request result is no longer available; use a new idempotency key."));
+                }
+
+                var replayPayment = await paymentsFacade.GetPaymentAsync(replay.PaymentId, cancellationToken);
+                string? providerPaymentId = replayPayment.IsSuccess ? replayPayment.Value.ProviderPaymentId : null;
+                string? orderNumber = null;
+                if (replay.OrderId is { } replayOrderId)
+                {
+                    var numbers = await ordersFacade.GetOrderNumbersAsync([replayOrderId], cancellationToken);
+                    numbers.TryGetValue(replayOrderId, out orderNumber);
+                }
+
+                return Result.Success(replay.ToDto(providerPaymentId, orderNumber));
+            }
         }
 
         var paymentResult = await paymentsFacade.GetPaymentForUpdateAsync(command.PaymentId, cancellationToken);
@@ -105,6 +157,17 @@ public sealed class ManualMatchHandler(
             tenantId: tenantContext.TenantId);
 
         repository.Add(record);
+
+        if (idempotencyKey is { Length: > 0 } && tenantId is { } recordedTenantId)
+        {
+            dbContext.Set<IdempotencyResult>().Add(IdempotencyResult.Create(
+                recordedTenantId,
+                idempotencyKey,
+                Endpoint,
+                requestHash!,
+                "reconciliation_record",
+                record.Id));
+        }
 
         return Result.Success(record.ToDto(payment.ProviderPaymentId, order.OrderNumber));
     }

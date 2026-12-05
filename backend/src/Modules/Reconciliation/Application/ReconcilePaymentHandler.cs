@@ -145,8 +145,11 @@ public sealed class ReconcilePaymentHandler(
                 // all — the case where waiting can produce a match. A definitive
                 // break (amount mismatch, overpayment, currency mismatch,
                 // ambiguity) will not resolve with time and must stay final so
-                // it reaches manual review.
-                var isDeferrableMiss = decision.Outcome == ReconciliationOutcome.Unmatched
+                // it reaches manual review. A disabled auto match is also
+                // definitive: rechecking cannot help while matching is off, and
+                // the payment must be visible in the review queue now.
+                var isDeferrableMiss = !decision.AutoMatchDisabled
+                                       && decision.Outcome == ReconciliationOutcome.Unmatched
                                        && decision.OrderId is null
                                        && decision.Strategy == MatchStrategy.None;
 

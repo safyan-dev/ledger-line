@@ -3,8 +3,16 @@ import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/data/empty-state'
+import { StatusBadge } from '@/components/data/status-badge'
 import { formatAge, formatMoney } from '@/lib/format'
 import type { ReviewQueueItem } from '@/types/api'
+
+function slaTone(item: ReviewQueueItem): 'danger' | 'warning' | null {
+  if (item.ageHours > item.slaHours) {
+    return 'danger'
+  }
+  return item.ageHours >= item.slaHours * 0.8 ? 'warning' : null
+}
 
 export function ReviewQueue({
   items,
@@ -30,37 +38,47 @@ export function ReviewQueue({
           />
         ) : (
           <ul className="divide-y divide-border/70">
-            {items.map((item) => (
-              <li key={item.paymentId} className="flex flex-wrap items-center justify-between gap-2 px-6 py-3">
-                <div className="min-w-0 flex-1">
-                  <Link
-                    to={`/payments/${item.paymentId}`}
-                    className="block truncate font-mono text-xs font-medium text-foreground hover:text-primary hover:underline"
-                  >
-                    {item.providerPaymentId}
-                  </Link>
-                  <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                    {item.customerName ?? 'Unknown customer'} · waiting {formatAge(item.ageHours)}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="mr-1 text-sm font-medium tabular-nums">{formatMoney(item.amount, item.currency)}</span>
-                  <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => onMatch(item)}>
-                    Match
-                    <ArrowUpRight className="size-3" aria-hidden />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 px-2 text-xs text-muted-foreground"
-                    onClick={() => onRefund(item)}
-                  >
-                    <Undo2 className="size-3" aria-hidden />
-                    Refund
-                  </Button>
-                </div>
-              </li>
-            ))}
+            {items.map((item) => {
+              const tone = slaTone(item)
+              return (
+                <li key={item.paymentId} className="flex flex-wrap items-center justify-between gap-2 px-6 py-3">
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      to={`/payments/${item.paymentId}`}
+                      className="block truncate font-mono text-xs font-medium text-foreground hover:text-primary hover:underline"
+                    >
+                      {item.providerPaymentId}
+                    </Link>
+                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">
+                      <span className="truncate">
+                        {item.customerName ?? 'Unknown customer'} · waiting {formatAge(item.ageHours)}
+                      </span>
+                      {tone === 'danger' ? (
+                        <StatusBadge tone="danger">SLA breached</StatusBadge>
+                      ) : tone === 'warning' ? (
+                        <StatusBadge tone="warning">Due soon</StatusBadge>
+                      ) : null}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="mr-1 text-sm font-medium tabular-nums">{formatMoney(item.amount, item.currency)}</span>
+                    <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => onMatch(item)}>
+                      Match
+                      <ArrowUpRight className="size-3" aria-hidden />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 text-xs text-muted-foreground"
+                      onClick={() => onRefund(item)}
+                    >
+                      <Undo2 className="size-3" aria-hidden />
+                      Refund
+                    </Button>
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         )}
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-border/70 px-6 pt-3 text-[11px] text-muted-foreground">

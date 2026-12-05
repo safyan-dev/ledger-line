@@ -18,13 +18,17 @@ public static class ReconciliationModule
         services.AddScoped<IReconciliationRepository, ReconciliationRepository>();
         services.AddScoped<IPaymentMatcher, PaymentMatcher>();
         services.AddScoped<IReconciliationReporting, ReconciliationReporting>();
+        services.AddScoped<IReconciliationSettingsProvider, ReconciliationSettingsProvider>();
         services.AddScoped<ICutoffPolicy, CutoffPolicy>();
         services.AddScoped<IReconciliationCutoffProcessor, ReconciliationCutoffProcessor>();
         services.AddScoped<IReconcileRequestQueue, ReconcileRequestQueue>();
         services.AddScoped<IReconciliationWorkerProcessor, ReconciliationWorkerProcessor>();
+        services.AddScoped<IReviewSlaProcessor, ReviewSlaProcessor>();
         services.Configure<ReconciliationCutoffOptions>(configuration.GetSection("Reconciliation:Cutoff"));
+        services.Configure<ReconciliationSlaOptions>(configuration.GetSection("Reconciliation:Sla"));
         services.AddHostedService<ReconciliationWorker>();
         services.AddHostedService<ReconciliationRecheckWorker>();
+        services.AddHostedService<ReviewSlaWorker>();
         return services;
     }
 }

@@ -1,5 +1,5 @@
 import { apiRequest, toQueryString } from '@/lib/api-client'
-import type { PagedResult, ReconciliationRecordDto } from '@/types/api'
+import type { PagedResult, ReconciliationRecordDto, ReconciliationSettings } from '@/types/api'
 
 export type ReconciliationFilters = {
   page: number
@@ -25,5 +25,16 @@ export function manualMatch(input: { paymentId: string; orderId: string; note?: 
   return apiRequest<ReconciliationRecordDto>('/reconciliation/manual-match', {
     method: 'POST',
     body: JSON.stringify(input),
+  })
+}
+
+export function getReconciliationSettings() {
+  return apiRequest<ReconciliationSettings>('/reconciliation/settings')
+}
+
+export function updateReconciliationSettings(settings: ReconciliationSettings) {
+  return apiRequest<ReconciliationSettings>('/reconciliation/settings', {
+    method: 'PUT',
+    body: JSON.stringify(settings),
   })
 }

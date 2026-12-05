@@ -32,6 +32,11 @@ const WebhooksPage = lazy(() =>
 const ReconciliationPage = lazy(() =>
   import('@/features/reconciliation/reconciliation-page').then((module) => ({ default: module.ReconciliationPage })),
 )
+const ReconciliationSettingsPage = lazy(() =>
+  import('@/features/reconciliation/settings-page').then((module) => ({
+    default: module.ReconciliationSettingsPage,
+  })),
+)
 const AuditPage = lazy(() =>
   import('@/features/audit/audit-page').then((module) => ({ default: module.AuditPage })),
 )
@@ -242,6 +247,18 @@ const router = createBrowserRouter([
                 description="Only workspace owners and tenant admins can change workspace settings."
               >
                 <WorkspaceSettingsPage />
+              </RequireRole>,
+            ),
+          },
+          {
+            path: 'reconciliation',
+            element: withSuspense(
+              <RequireRole
+                allow={['Owner', 'TenantAdmin']}
+                title="Matching rules are restricted"
+                description="Only workspace owners and tenant admins can change matching rules."
+              >
+                <ReconciliationSettingsPage />
               </RequireRole>,
             ),
           },

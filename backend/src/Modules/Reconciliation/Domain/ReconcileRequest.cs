@@ -42,6 +42,10 @@ public sealed class ReconcileRequest : SharedKernel.Domain.AggregateRoot, Shared
 
     public string? LastError { get; private set; }
 
+    public DateTimeOffset? ClaimedAt { get; private set; }
+
+    public string? ClaimedBy { get; private set; }
+
     public static ReconcileRequest Create(Guid tenantId, Guid paymentId, DateTimeOffset requestedAt)
     {
         if (paymentId == Guid.Empty)
@@ -58,12 +62,16 @@ public sealed class ReconcileRequest : SharedKernel.Domain.AggregateRoot, Shared
         LastError = reason;
         NextAttemptAt = nextAttemptAt;
         Status = ReconcileRequestStatus.Pending;
+        ClaimedAt = null;
+        ClaimedBy = null;
     }
 
     public void Complete()
     {
         Status = ReconcileRequestStatus.Completed;
         LastError = null;
+        ClaimedAt = null;
+        ClaimedBy = null;
     }
 
     public void Fail(string reason)
@@ -71,5 +79,7 @@ public sealed class ReconcileRequest : SharedKernel.Domain.AggregateRoot, Shared
         AttemptCount += 1;
         LastError = reason;
         Status = ReconcileRequestStatus.Failed;
+        ClaimedAt = null;
+        ClaimedBy = null;
     }
 }
