@@ -2,12 +2,14 @@ import {
   BadgeCheck,
   CircleAlert,
   Copy,
+  CreditCard,
+  FileSpreadsheet,
   GitCompareArrows,
   Layers,
   LineChart,
   ScrollText,
+  ShieldCheck,
   ShoppingCart,
-  CreditCard,
   Users,
   Webhook,
   type LucideIcon,
@@ -28,6 +30,32 @@ export type Capability = {
 }
 
 export type Step = {
+  title: string
+  description: string
+}
+
+export type UseCase = {
+  id: string
+  role: string
+  title: string
+  description: string
+  detail: string
+  outcomes: string[]
+  icon: LucideIcon
+}
+
+export type FaqItem = {
+  question: string
+  answer: string
+}
+
+export type ProductView = {
+  key: string
+  title: string
+  description: string
+}
+
+export type ValuePoint = {
   title: string
   description: string
 }
@@ -55,10 +83,29 @@ export const problems: Problem[] = [
   },
 ]
 
+export const valuePoints: ValuePoint[] = [
+  {
+    title: 'One authoritative payment record',
+    description: 'Every provider transaction is stored once, with the identifiers needed to trace it back.',
+  },
+  {
+    title: 'Every match can be explained',
+    description: 'Each result records the strategy, candidate and reason that produced it.',
+  },
+  {
+    title: 'Exceptions surface first',
+    description: 'Unmatched, mismatched and ambiguous payments are grouped into a review queue, not buried in a list.',
+  },
+  {
+    title: 'Decisions stay auditable',
+    description: 'Manual matches, refunds and settings changes leave an audit trail behind them.',
+  },
+]
+
 export const capabilities: Capability[] = [
   {
     key: 'payment-tracking',
-    title: 'Payment tracking',
+    title: 'Payment transaction visibility',
     problem: 'Payments are scattered across provider dashboards with no shared view.',
     solution: 'Every transaction is recorded once with its provider identifiers, amount, currency and status.',
     value: 'Finance sees one authoritative list instead of logging into four providers.',
@@ -66,7 +113,7 @@ export const capabilities: Capability[] = [
   },
   {
     key: 'order-management',
-    title: 'Order management',
+    title: 'Order and payment tracking',
     problem: 'Orders live in one system and money lands in another, with no reliable link between them.',
     solution: 'Orders track expected, paid and remaining amounts, and every allocation is recorded.',
     value: 'Operators know exactly how much is still owed on each order.',
@@ -74,11 +121,27 @@ export const capabilities: Capability[] = [
   },
   {
     key: 'webhook-processing',
-    title: 'Webhook processing',
-    problem: 'Provider events are the source of truth but arrive as noisy, unsigned payloads.',
-    solution: 'Signed events are verified, stored raw and processed into payment state with a full correlation trail.',
+    title: 'Webhook event processing',
+    problem: 'Provider events are the source of truth but arrive as noisy payloads.',
+    solution: 'Signed events are verified, stored raw and processed into payment state with a correlation trail.',
     value: 'Payment status updates itself, without a human copying values across systems.',
     icon: Webhook,
+  },
+  {
+    key: 'reconciliation',
+    title: 'Payment reconciliation',
+    problem: 'Matching is manual, inconsistent and impossible to explain after the fact.',
+    solution: 'A deterministic engine matches on order, reference, customer, amount and date, then records the strategy it used.',
+    value: 'Every match can be explained, reviewed and repeated.',
+    icon: GitCompareArrows,
+  },
+  {
+    key: 'exceptions',
+    title: 'Exception and discrepancy identification',
+    problem: 'Exceptions are buried among successful payments until someone goes looking.',
+    solution: 'Results are classified as matched, mismatched, overpaid, ambiguous or unmatched, and surfaced as a review queue.',
+    value: 'The team works the exceptions first instead of scanning everything.',
+    icon: CircleAlert,
   },
   {
     key: 'duplicate-handling',
@@ -87,22 +150,6 @@ export const capabilities: Capability[] = [
     solution: 'Event identity and payload hashes are enforced, so a replay is counted as a duplicate, not a new payment.',
     value: 'Numbers stay accurate even when a provider retries aggressively.',
     icon: Copy,
-  },
-  {
-    key: 'reconciliation',
-    title: 'Payment reconciliation',
-    problem: 'Matching is manual, inconsistent and impossible to explain after the fact.',
-    solution: 'A deterministic engine matches on reference, customer, amount and date, then records the strategy it used.',
-    value: 'Every match can be explained, reviewed and repeated.',
-    icon: GitCompareArrows,
-  },
-  {
-    key: 'exceptions',
-    title: 'Matched, unmatched and mismatched',
-    problem: 'Exceptions are buried among successful payments until someone goes looking.',
-    solution: 'Results are classified as matched, unmatched or amount mismatch, and surfaced as a review queue.',
-    value: 'The team works the exceptions first instead of scanning everything.',
-    icon: CircleAlert,
   },
   {
     key: 'audit-history',
@@ -136,24 +183,24 @@ export const steps: Step[] = [
     description: 'An order records what the customer should pay, in which currency, and how to recognise it later.',
   },
   {
-    title: 'Payment transactions are recorded',
-    description: 'Each provider payment is stored once with its amount, reference and provider identifiers.',
+    title: 'Provider payment events are received',
+    description: 'Signed webhook events are accepted and stored with the provider, event id and payload.',
   },
   {
-    title: 'Webhooks update payment information',
-    description: 'Signed provider events move payments through received, failed and refunded states.',
+    title: 'Payment information is processed',
+    description: 'Events are normalised, duplicates are rejected, and the payment moves through its lifecycle.',
   },
   {
-    title: 'The reconciliation engine compares',
-    description: 'Orders and payments are compared on reference, customer, amount and date, using recorded strategies.',
+    title: 'Transactions are matched against orders',
+    description: 'The engine tries order id, reference, customer and amount, then amount and date.',
   },
   {
-    title: 'Records are classified',
-    description: 'Each result becomes matched, unmatched or an amount mismatch, with the difference preserved.',
+    title: 'Results are classified',
+    description: 'Each payment becomes matched, partially matched, mismatched, overpaid, ambiguous, awaiting cut-off or unmatched.',
   },
   {
     title: 'Finance reviews the exceptions',
-    description: 'The team works the review queue, resolves mismatches and every decision lands in the audit trail.',
+    description: 'The team works the review queue, resolves breaks and every decision lands in the audit trail.',
   },
 ]
 
@@ -161,4 +208,165 @@ export const capabilityHighlights = [
   { icon: BadgeCheck, label: 'Deterministic matching' },
   { icon: Layers, label: 'One record per payment' },
   { icon: ScrollText, label: 'Auditable decisions' },
+]
+
+export const keyCapabilities = [
+  {
+    title: 'Idempotent webhook ingestion',
+    description: 'Each provider event is stored once and accepted quickly, so retries cannot double-count a payment.',
+    icon: Webhook,
+  },
+  {
+    title: 'Duplicate protection',
+    description: 'Event identity and payload hashes reject replayed deliveries before they reach the ledger.',
+    icon: Copy,
+  },
+  {
+    title: 'Configurable matching cascade',
+    description: 'Enable the strategies that fit your operation and see which rule produced every match.',
+    icon: GitCompareArrows,
+  },
+  {
+    title: 'Exception review queue',
+    description: 'Work unmatched, mismatched, overpaid and ambiguous payments from one aged queue.',
+    icon: CircleAlert,
+  },
+  {
+    title: 'Manual match and refund controls',
+    description: 'Resolve a break with a recorded manual match or refund, with the actor and reason preserved.',
+    icon: BadgeCheck,
+  },
+  {
+    title: 'Audit, roles and CSV export',
+    description: 'Restrict sensitive actions by role, export payment records and keep a reviewable action history.',
+    icon: FileSpreadsheet,
+  },
+]
+
+export const useCases: UseCase[] = [
+  {
+    id: 'finance',
+    role: 'Finance',
+    title: 'Close the month without chasing spreadsheets',
+    description:
+      'Finance needs to know which orders are paid, which are partially paid, and which payments have no order.',
+    detail:
+      'Ledgerline keeps the expected amount on the order, the actual amount on the payment, and the difference on the reconciliation record. Month-end review starts from exceptions instead of a full transaction export.',
+    outcomes: ['Matched coverage and open value in one dashboard', 'Every adjustment tied to an audit entry', 'CSV export for downstream finance tools'],
+    icon: LineChart,
+  },
+  {
+    id: 'operations',
+    role: 'Operations',
+    title: 'See payment status before a customer asks',
+    description:
+      'Operations monitors failed, delayed and awaiting payments so the team can act before an order stalls.',
+    detail:
+      'Payment state updates as signed provider events arrive. Failed and pending payments stay visible, and a payment that arrives before its order is held for a cut-off recheck instead of being written off.',
+    outcomes: ['Current payment state, not a nightly export', 'Failed and awaiting payments surfaced together', 'A clear queue for follow-up'],
+    icon: ShoppingCart,
+  },
+  {
+    id: 'reconciliation',
+    role: 'Reconciliation',
+    title: 'Work every break from one review queue',
+    description:
+      'Analysts need to understand why a payment did not match, then resolve it without losing the trail.',
+    detail:
+      'Each reconciliation record carries the outcome, the strategy used and the reason. Analysts can filter by outcome, inspect the payment and order, and record a manual match when the automatic rules cannot decide.',
+    outcomes: ['Outcome and reason recorded per payment', 'Manual matches with actor and timestamp', 'Reconciliation history that survives review'],
+    icon: GitCompareArrows,
+  },
+]
+
+export const faqs: FaqItem[] = [
+  {
+    question: 'What does Ledgerline do?',
+    answer:
+      'Ledgerline is a payment operations workspace. It records orders and provider payment events, reconciles transactions against orders, and gives finance and operations teams a review queue for unmatched or mismatched payments.',
+  },
+  {
+    question: 'How does payment reconciliation work?',
+    answer:
+      'A deterministic matching engine compares each payment with candidate orders. It tries order id, exact reference, customer and amount, then amount and date. Every result records the strategy and reason that produced it.',
+  },
+  {
+    question: 'Which payment providers are supported?',
+    answer:
+      'The current implementation uses simulated provider integrations: a mock provider and a Stripe-shaped adapter. Ledgerline does not connect to a live payment provider account or move money in this build.',
+  },
+  {
+    question: 'How are unmatched or mismatched payments handled?',
+    answer:
+      'Definitive breaks such as amount mismatches, overpayments and ambiguous candidates go to the review queue. A payment with no candidate order can be deferred for a cut-off recheck. The team can review the record, inspect the linked order and record a manual match when appropriate.',
+  },
+  {
+    question: 'Does Ledgerline process actual payments?',
+    answer:
+      'No. Ledgerline records and reconciles payment events. It does not process card payments, hold funds or move money. Provider integrations in this build are simulated.',
+  },
+  {
+    question: 'How does a business get started?',
+    answer:
+      'Create a workspace from the Get started link, choose a plan and record your first orders and payments. You can change plans later in workspace settings.',
+  },
+]
+
+export const productViews: ProductView[] = [
+  {
+    key: 'dashboard',
+    title: 'Reconciliation dashboard',
+    description: 'See matched coverage, unmatched value and the exceptions that need a decision.',
+  },
+  {
+    key: 'payments',
+    title: 'Payments table',
+    description: 'Review every payment with its provider reference, amount, currency and current status.',
+  },
+  {
+    key: 'reconciliation',
+    title: 'Reconciliation results',
+    description: 'Compare expected and actual amounts, filter by outcome and inspect the matching reason.',
+  },
+  {
+    key: 'review',
+    title: 'Discrepancy review',
+    description: 'Open a break, inspect the linked order and payment, then record a manual match when needed.',
+  },
+]
+
+export const aboutPrinciples = [
+  {
+    title: 'Correctness before speed',
+    description: 'A payment that really arrived must never be lost because a downstream match failed.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Explainable by default',
+    description: 'Matching strategies, outcomes and manual decisions are recorded with their reason.',
+    icon: ScrollText,
+  },
+  {
+    title: 'One shared record',
+    description: 'Finance, operations and analysts work from the same order, payment and reconciliation history.',
+    icon: Users,
+  },
+]
+
+export const contactChannels = [
+  {
+    title: 'Product questions',
+    description: 'Ask about reconciliation workflows, supported provider shapes or plan limits.',
+    value: 'hello@ledgerline.local',
+  },
+  {
+    title: 'Workspace support',
+    description: 'Existing customers can reach support from inside their workspace.',
+    value: 'Support is available after sign-in',
+  },
+  {
+    title: 'Security',
+    description: 'Report a suspected vulnerability or a data-handling concern.',
+    value: 'security@ledgerline.local',
+  },
 ]

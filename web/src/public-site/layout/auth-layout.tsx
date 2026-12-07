@@ -3,6 +3,7 @@ import { ArrowLeft, Check } from 'lucide-react'
 import { BrandMark } from '@/components/brand/brand-mark'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { GradientMesh } from '@/public-site/components/gradient-mesh'
+import { useNoIndex } from '@/public-site/seo/page-meta'
 
 const proofPoints = [
   'Match orders to payments automatically',
@@ -11,6 +12,8 @@ const proofPoints = [
 ]
 
 export function AuthLayout() {
+  useNoIndex()
+
   return (
     <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
       <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border/70 bg-muted px-10 py-10 lg:flex">

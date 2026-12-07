@@ -24,11 +24,11 @@ const rows = [
 export function ScreenPreview() {
   return (
     <div
-      className="relative"
+      className="relative min-w-0"
       role="img"
       aria-label="Preview of the Ledgerline reconciliation dashboard: matched, unmatched and mismatched payment totals with a payment table."
     >
-      <Card className="overflow-hidden border-white/10 bg-surface-dark py-0 text-on-dark shadow-[0_24px_60px_-30px_rgba(20,20,19,0.55)] dark:bg-surface-dark-soft">
+      <Card className="min-w-0 overflow-hidden border-white/10 bg-surface-dark py-0 text-on-dark shadow-[0_24px_60px_-30px_rgba(20,20,19,0.55)] dark:bg-surface-dark-soft">
         <div className="flex items-center justify-between border-b border-white/10 bg-surface-dark-elevated px-4 py-2.5">
           <div className="flex items-center gap-1.5" aria-hidden>
             <span className="size-2 rounded-full bg-destructive/70" />

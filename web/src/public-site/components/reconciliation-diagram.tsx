@@ -12,7 +12,7 @@ export function ReconciliationDiagram({ className }: { className?: string }) {
         </marker>
       </defs>
 
-      <g className="fill-card stroke-border" strokeWidth="1.5">
+      <g className="fill-muted stroke-border" strokeWidth="1.5">
         <rect x="16" y="34" width="168" height="62" rx="12" />
         <rect x="16" y="164" width="168" height="62" rx="12" />
         <rect x="286" y="88" width="168" height="84" rx="14" />
@@ -48,7 +48,7 @@ export function ReconciliationDiagram({ className }: { className?: string }) {
       </g>
 
       <g
-        className="stroke-primary fill-none motion-safe:animate-[public-flow_1.6s_linear_infinite] motion-reduce:animate-none"
+        className="stroke-primary fill-none motion-safe:animate-[public-flow_1.6s_linear_1_forwards] motion-reduce:animate-none"
         strokeWidth="1.75"
         strokeDasharray="6 6"
         markerEnd="url(#flow-arrow)"

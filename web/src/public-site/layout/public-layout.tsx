@@ -1,8 +1,23 @@
-import { Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { PublicFooter } from '@/public-site/layout/public-footer'
 import { PublicHeader } from '@/public-site/layout/public-header'
 
 export function PublicLayout() {
+  const { pathname, hash } = useLocation()
+
+  useEffect(() => {
+    if (hash) {
+      const frame = window.requestAnimationFrame(() => {
+        const target = document.getElementById(hash.slice(1))
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+      return () => window.cancelAnimationFrame(frame)
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [pathname, hash])
+
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <a

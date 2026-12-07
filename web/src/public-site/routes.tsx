@@ -1,14 +1,21 @@
-import type { RouteObject } from 'react-router-dom'
+import { Navigate, type RouteObject } from 'react-router-dom'
 import { AuthLayout } from '@/public-site/layout/auth-layout'
 import { PublicLayout } from '@/public-site/layout/public-layout'
-import { HomePage } from '@/public-site/pages/home-page'
-import { PlaceholderPage } from '@/public-site/pages/placeholder-page'
+import { AboutPage } from '@/public-site/pages/about-page'
 import { AcceptInvitationPage } from '@/public-site/pages/accept-invitation-page'
 import { ConfirmEmailPage } from '@/public-site/pages/confirm-email-page'
+import { ContactPage } from '@/public-site/pages/contact-page'
 import { ForgotPasswordPage } from '@/public-site/pages/forgot-password-page'
+import { HomePage } from '@/public-site/pages/home-page'
+import { HowItWorksPage } from '@/public-site/pages/how-it-works-page'
+import { PricingPage } from '@/public-site/pages/pricing-page'
+import { PrivacyPage } from '@/public-site/pages/privacy-page'
+import { ProductPage } from '@/public-site/pages/product-page'
 import { ResetPasswordPage } from '@/public-site/pages/reset-password-page'
 import { SignInPage } from '@/public-site/pages/sign-in-page'
 import { SignUpPage } from '@/public-site/pages/sign-up-page'
+import { TermsPage } from '@/public-site/pages/terms-page'
+import { UseCasesPage } from '@/public-site/pages/use-cases-page'
 
 export const publicSiteRoutes: RouteObject[] = [
   {
@@ -16,56 +23,15 @@ export const publicSiteRoutes: RouteObject[] = [
     element: <PublicLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      {
-        path: 'product',
-        element: (
-          <PlaceholderPage
-            eyebrow="Product"
-            title="Every payment, order and decision in one place."
-            description="Payment tracking, order management, webhook processing, duplicate handling, reconciliation and audit history."
-          />
-        ),
-      },
-      {
-        path: 'how-it-works',
-        element: (
-          <PlaceholderPage
-            eyebrow="How it works"
-            title="From order to a reconciliation decision."
-            description="The business workflow, from order capture through matching, classification and review."
-          />
-        ),
-      },
-      {
-        path: 'pricing',
-        element: (
-          <PlaceholderPage
-            eyebrow="Pricing"
-            title="Plans that scale with payment volume."
-            description="Compare plans, features and usage limits, and choose the plan that fits your payment volume."
-          />
-        ),
-      },
-      {
-        path: 'about',
-        element: (
-          <PlaceholderPage
-            eyebrow="About"
-            title="Built for the team that has to explain the numbers."
-            description="Why Ledgerline exists, the reconciliation problem it addresses and who it is for."
-          />
-        ),
-      },
-      {
-        path: 'demo',
-        element: (
-          <PlaceholderPage
-            eyebrow="Demo"
-            title="Explore reconciliation with demonstration data."
-            description="A read-only walkthrough of reconciliation using demonstration data."
-          />
-        ),
-      },
+      { path: 'product', element: <ProductPage /> },
+      { path: 'how-it-works', element: <HowItWorksPage /> },
+      { path: 'use-cases', element: <UseCasesPage /> },
+      { path: 'pricing', element: <PricingPage /> },
+      { path: 'about', element: <AboutPage /> },
+      { path: 'contact', element: <ContactPage /> },
+      { path: 'privacy', element: <PrivacyPage /> },
+      { path: 'terms', element: <TermsPage /> },
+      { path: 'demo', element: <Navigate to="/product#product-experience" replace /> },
     ],
   },
   {

@@ -7,11 +7,22 @@ import type { Plan } from '@/public-site/api'
 import { setSelectedPlan } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
-export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: string }) {
+export function PlanPreviewCard({
+  plan,
+  variant = 'preview',
+  className,
+}: {
+  plan: Plan
+  variant?: 'preview' | 'full'
+  className?: string
+}) {
   const navigate = useNavigate()
   const featured = plan.recommended
   const included = plan.features.filter((feature) => feature.included)
   const excluded = plan.features.filter((feature) => !feature.included)
+  const limits = variant === 'full' ? plan.limits : plan.limits.slice(0, 4)
+  const includedFeatures = variant === 'full' ? included : included.slice(0, 4)
+  const excludedFeatures = variant === 'full' ? excluded : excluded.slice(0, 1)
 
   const choose = () => {
     setSelectedPlan({ code: plan.code, name: plan.name })
@@ -24,7 +35,7 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
         'h-full gap-0 py-0',
         featured
           ? 'border-primary/30 bg-surface-dark text-on-dark shadow-[0_18px_50px_-24px_rgba(20,20,19,0.65)] dark:bg-surface-dark-elevated'
-          : 'border-border bg-card',
+          : 'border-border bg-background',
         className,
       )}
     >
@@ -44,17 +55,10 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
         </div>
 
         <div>
-          <p
-            className={cn(
-              'font-display text-display-md',
-              featured ? 'text-on-dark' : 'text-foreground',
-            )}
-          >
+          <p className={cn('font-display text-display-md', featured ? 'text-on-dark' : 'text-foreground')}>
             {plan.priceNote}
           </p>
-          <p
-            className={cn('mt-1 text-caption', featured ? 'text-on-dark-soft' : 'text-muted-foreground')}
-          >
+          <p className={cn('mt-1 text-caption', featured ? 'text-on-dark-soft' : 'text-muted-foreground')}>
             {plan.audience}
           </p>
         </div>
@@ -65,7 +69,7 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
             featured ? 'border-white/10' : 'border-border',
           )}
         >
-          {plan.limits.slice(0, 4).map((limit) => (
+          {limits.map((limit) => (
             <div key={limit.key}>
               <dt
                 className={cn(
@@ -83,7 +87,7 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
         </dl>
 
         <ul className="space-y-2 text-body-md">
-          {included.slice(0, 4).map((feature) => (
+          {includedFeatures.map((feature) => (
             <li
               key={feature.key}
               className={cn('flex gap-2', featured ? 'text-on-dark-soft' : 'text-muted-foreground')}
@@ -92,13 +96,19 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
               <span>{feature.label}</span>
             </li>
           ))}
-          {excluded.slice(0, 1).map((feature) => (
+          {excludedFeatures.map((feature) => (
             <li
               key={feature.key}
               className={cn('flex gap-2', featured ? 'text-on-dark-soft' : 'text-muted-foreground')}
             >
-              <Minus className={cn('mt-0.5 size-4 shrink-0', featured ? 'text-on-dark-soft/70' : 'text-muted-foreground/60')} aria-hidden />
-              <span>{feature.label}</span>
+              <Minus
+                className={cn('mt-0.5 size-4 shrink-0', featured ? 'text-on-dark-soft/70' : 'text-muted-foreground/60')}
+                aria-hidden
+              />
+              <span>
+                {feature.label}
+                {feature.note ? <span className="text-caption"> · {feature.note}</span> : null}
+              </span>
             </li>
           ))}
         </ul>
@@ -108,7 +118,7 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
           variant={featured ? 'default' : 'outline'}
           onClick={choose}
         >
-          Choose {plan.name}
+          {plan.monthlyPrice === 0 ? 'Start free' : `Get started with ${plan.name}`}
           <ArrowRight className="size-4" aria-hidden />
         </Button>
       </CardContent>

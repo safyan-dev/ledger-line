@@ -34,7 +34,9 @@ export function SectionHeading({
             {eyebrow}
           </p>
         ) : null}
-        <Heading className="mt-3 text-display-md text-foreground sm:text-display-lg">{title}</Heading>
+        <Heading className="mt-3 font-display text-display-md font-normal text-foreground sm:text-display-lg">
+          {title}
+        </Heading>
         {description ? <p className="mt-3 text-body-md text-muted-foreground">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
