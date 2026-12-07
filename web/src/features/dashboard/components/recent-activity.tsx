@@ -38,7 +38,7 @@ export function RecentActivity({ items }: { items: ActivityItem[] }) {
                 </div>
                 <Link
                   to={`/audit?entityType=${encodeURIComponent(item.entityType)}${item.entityId ? `&entityId=${item.entityId}` : ''}`}
-                  className="shrink-0 text-[11px] font-medium text-primary hover:underline"
+                  className="shrink-0 text-[11px] font-medium text-link hover:underline"
                 >
                   Trace
                 </Link>

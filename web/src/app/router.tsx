@@ -156,7 +156,7 @@ function RouteError() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-4 px-6 text-center">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Something broke</p>
-      <h1 className="text-2xl font-semibold tracking-tight">This screen failed to load</h1>
+      <h1 className="text-2xl font-medium tracking-tight">This screen failed to load</h1>
       <p className="text-sm text-muted-foreground">{message}</p>
       <Button asChild>
         <Link to="/">Back to home</Link>
@@ -169,7 +169,7 @@ function NotFoundPage() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">404</p>
-      <h1 className="text-2xl font-semibold tracking-tight">Page not found</h1>
+      <h1 className="text-2xl font-medium tracking-tight">Page not found</h1>
       <p className="max-w-sm text-sm text-muted-foreground">
         The link may be stale. Use the navigation to find the page you need.
       </p>

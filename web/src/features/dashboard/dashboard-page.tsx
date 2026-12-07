@@ -94,12 +94,15 @@ export function DashboardPage() {
 
   const data = summary.data
   const mismatchCount = amountMismatches.isLoading ? null : (amountMismatches.data?.totalCount ?? 0)
+  const openExceptions = data.flow.unmatched + (mismatchCount ?? 0)
 
   return (
     <>
       {header}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      {openExceptions > 0 ? <ExceptionSummary unmatched={data.flow.unmatched} mismatches={mismatchCount} /> : null}
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard label="Total orders" value={data.flow.ordersCreated} hint="Across all statuses">
           <KpiIcon tone="primary">
             <ShoppingCart className="size-4" aria-hidden />
@@ -120,6 +123,7 @@ export function DashboardPage() {
           value={data.flow.unmatched}
           hint="Awaiting operator action"
           delta={data.flow.unmatched > 0 ? { value: 'Needs review', tone: 'negative' } : { value: 'Clear', tone: 'positive' }}
+          className={data.flow.unmatched > 0 ? 'border-warning/40' : undefined}
         >
           <KpiIcon tone="warning">
             <TriangleAlert className="size-4" aria-hidden />
@@ -130,6 +134,7 @@ export function DashboardPage() {
           value={mismatchCount ?? '—'}
           hint="Payments whose amount differs from the order"
           delta={mismatchCount ? { value: 'Review', tone: 'negative' } : undefined}
+          className={mismatchCount ? 'border-destructive/35' : undefined}
         >
           <KpiIcon tone="danger">
             <CircleAlert className="size-4" aria-hidden />
@@ -137,7 +142,7 @@ export function DashboardPage() {
         </StatCard>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
+      <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
         <ReviewQueue
           items={data.reviewQueue}
           onMatch={(item) => setActiveAction({ type: 'match', item })}
@@ -179,6 +184,35 @@ export function DashboardPage() {
         }
       />
     </>
+  )
+}
+
+function ExceptionSummary({ unmatched, mismatches }: { unmatched: number; mismatches: number | null }) {
+  const detail = [
+    unmatched > 0 ? `${unmatched} unmatched ${unmatched === 1 ? 'payment' : 'payments'}` : null,
+    mismatches === null ? 'checking amount mismatches' : mismatches > 0 ? `${mismatches} amount ${mismatches === 1 ? 'mismatch' : 'mismatches'}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  return (
+    <section className="mb-5 flex flex-col gap-3 rounded-lg border border-warning/35 bg-warning/10 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between" aria-label="Exceptions requiring review">
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-warning/15 text-warning-foreground">
+          <TriangleAlert className="size-4" aria-hidden />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-foreground">Exceptions require a decision</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{detail}. Resolve the oldest items first to protect the reconciliation SLA.</p>
+        </div>
+      </div>
+      <Button size="sm" asChild>
+        <Link to="/payments?status=Unmatched">
+          Review queue
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </Button>
+    </section>
   )
 }
 
@@ -231,9 +265,9 @@ function KpiIcon({ tone, children }: { tone: 'primary' | 'success' | 'warning' |
       className={cn(
         'flex size-9 items-center justify-center rounded-lg',
         tone === 'primary'
-          ? 'bg-primary/10 text-primary'
+          ? 'bg-primary/10 text-link'
           : tone === 'success'
-            ? 'bg-success/10 text-success'
+            ? 'bg-success/10 text-success-foreground'
             : tone === 'warning'
               ? 'bg-warning/15 text-warning-foreground'
               : 'bg-destructive/10 text-destructive',

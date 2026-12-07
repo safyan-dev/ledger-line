@@ -137,7 +137,7 @@ export function SignUpPage() {
           <CircleCheck className="size-5" aria-hidden />
         </div>
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Check your email</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-foreground">Check your email</h1>
           <p className="text-sm leading-6 text-muted-foreground">
             We sent a confirmation link to <span className="font-medium text-foreground">{verification.email}</span>.
             Confirm your address before signing in.
@@ -145,7 +145,7 @@ export function SignUpPage() {
         </div>
         <p className="text-center text-sm text-muted-foreground">
           Already confirmed?{' '}
-          <Link to="/sign-in" className="font-medium text-primary hover:underline">
+          <Link to="/sign-in" className="font-medium text-link hover:underline">
             Sign in
           </Link>
         </p>
@@ -156,7 +156,7 @@ export function SignUpPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Create your workspace</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-foreground">Create your workspace</h1>
         <p className="text-sm leading-6 text-muted-foreground">
           Set up your company and start reconciling payments in minutes.
         </p>
@@ -273,7 +273,7 @@ export function SignUpPage() {
                 key={requirement.label}
                 className={cn(
                   'flex items-center gap-1.5 text-xs',
-                  requirement.met ? 'text-success' : 'text-muted-foreground',
+                  requirement.met ? 'text-success-foreground' : 'text-muted-foreground',
                 )}
               >
                 {requirement.met ? (
@@ -315,7 +315,7 @@ export function SignUpPage() {
 
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{' '}
-        <Link to="/sign-in" className="font-medium text-primary hover:underline">
+        <Link to="/sign-in" className="font-medium text-link hover:underline">
           Sign in
         </Link>
       </p>

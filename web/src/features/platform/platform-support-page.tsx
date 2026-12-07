@@ -138,7 +138,7 @@ function PlatformSupportTicketDialog({
               <div className="grid gap-3 rounded-lg border border-border/80 bg-muted/20 p-4 sm:grid-cols-2">
                 <p className="text-sm">
                   <span className="text-xs text-muted-foreground">Tenant</span><br />
-                  <Link className="font-medium text-primary hover:underline" to={`/platform/tenants/${detail.data.tenantId}`} onClick={onClose}>
+                  <Link className="font-medium text-link hover:underline" to={`/platform/tenants/${detail.data.tenantId}`} onClick={onClose}>
                     {detail.data.tenantName}
                   </Link>
                 </p>
@@ -289,7 +289,7 @@ export function PlatformSupportPage() {
       cell: (item) => (
         <Link
           to={`/platform/tenants/${item.tenantId}`}
-          className="text-sm font-medium text-foreground hover:text-primary"
+          className="text-sm font-medium text-foreground hover:text-link"
         >
           {item.tenantName}
         </Link>

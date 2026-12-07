@@ -59,7 +59,7 @@ export function AmountComparison({
             <span
               className={cn(
                 'font-semibold tabular-nums',
-                difference === 0 ? 'text-success' : 'text-warning-foreground',
+                difference === 0 ? 'text-success-foreground' : 'text-warning-foreground',
               )}
             >
               <Money amount={difference} currency={actualCurrency} />

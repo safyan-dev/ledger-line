@@ -50,7 +50,7 @@ export function applyTheme(theme: ResolvedTheme): void {
   // Keep the browser chrome (mobile address bar, PWA title bar) in step with
   // the page, otherwise it stays brand-coloured while the app is dark.
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-  if (meta) meta.content = theme === 'dark' ? '#020618' : '#474CE1'
+  if (meta) meta.content = theme === 'dark' ? '#181715' : '#faf9f5'
 
   root.style.colorScheme = theme
 }

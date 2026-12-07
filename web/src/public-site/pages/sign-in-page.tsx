@@ -86,7 +86,7 @@ export function SignInPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Welcome back</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-foreground">Welcome back</h1>
         <p className="text-sm leading-6 text-muted-foreground">
           Sign in to review payments, resolve exceptions and keep your reconciliation current.
         </p>
@@ -98,7 +98,7 @@ export function SignInPage() {
       </div>
 
       {passwordChanged || passwordReset ? (
-        <div className="flex items-start gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2.5 text-sm text-success">
+        <div className="flex items-start gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2.5 text-sm text-success-foreground">
           <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{passwordReset ? 'Password reset. Sign in with your new password.' : 'Password changed. Sign in again.'}</span>
         </div>
@@ -124,7 +124,7 @@ export function SignInPage() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="password">Password</Label>
-            <Link to="/forgot-password" className="text-xs font-medium text-primary hover:underline">
+            <Link to="/forgot-password" className="text-xs font-medium text-link hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -179,7 +179,7 @@ export function SignInPage() {
 
       <p className="text-center text-sm text-muted-foreground">
         New to Ledgerline?{' '}
-        <Link to="/sign-up" className="font-medium text-primary hover:underline">
+        <Link to="/sign-up" className="font-medium text-link hover:underline">
           Create a workspace
         </Link>
       </p>

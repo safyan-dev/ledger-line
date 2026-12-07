@@ -26,7 +26,7 @@ export function ErrorState({
       </div>
       <div>
         <p className="text-sm font-medium text-foreground">Could not load this data</p>
-        <p className="mt-1 max-w-md text-xs text-muted-foreground">{message ?? 'The API did not respond as expected.'}</p>
+        <p className="mt-1 max-w-md text-sm text-muted-foreground">{message ?? 'The API did not respond as expected.'}</p>
         {code ? (
           <p className="mt-1.5 font-mono text-[11px] text-muted-foreground/80">{code}</p>
         ) : null}

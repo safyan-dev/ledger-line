@@ -41,7 +41,7 @@ function PlatformNavigation({ onNavigate }: { onNavigate?: () => void }) {
               'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
               isActive
-                ? 'bg-primary/10 text-primary'
+                ? 'bg-primary/10 text-link'
                 : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
             )
           }
@@ -117,7 +117,7 @@ export function PlatformLayout() {
 
           <div className="ml-auto flex min-w-0 items-center gap-3">
             <Avatar className="size-8">
-              <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+              <AvatarFallback className="bg-primary/10 text-xs font-semibold text-link">
                 {userInitials}
               </AvatarFallback>
             </Avatar>

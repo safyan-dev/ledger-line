@@ -15,7 +15,7 @@ export function AccessDenied({
         <ShieldAlert className="size-5" aria-hidden />
       </div>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
+        <h2 className="font-sans text-lg font-semibold tracking-tight text-foreground">{title}</h2>
         <p className="max-w-md text-sm text-muted-foreground">{description}</p>
       </div>
       <Button asChild variant="outline">

@@ -18,7 +18,7 @@ export function RequirePlatformAdmin({ children }: { children: ReactNode }) {
           description="Only platform administrators can open this area. Sign in to your workspace to continue."
         />
         <p className="mt-4 text-center text-xs text-muted-foreground">
-          <Link to="/dashboard" className="font-medium text-primary hover:underline">
+          <Link to="/dashboard" className="font-medium text-link hover:underline">
             Go to your workspace
           </Link>
         </p>

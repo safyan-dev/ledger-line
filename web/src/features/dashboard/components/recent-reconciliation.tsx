@@ -27,7 +27,7 @@ export function RecentReconciliation() {
           <CardTitle className="text-base">Recent reconciliation</CardTitle>
           <CardDescription>Latest matching decisions and their reasons.</CardDescription>
         </div>
-        <Link to="/reconciliation" className="text-xs font-medium text-primary hover:underline">
+        <Link to="/reconciliation" className="text-xs font-medium text-link hover:underline">
           Open workspace
         </Link>
       </CardHeader>

@@ -210,7 +210,7 @@ export function SubscriptionPage() {
 
       <div className="space-y-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">Available plans</h2>
+          <h2 className="font-sans text-lg font-semibold tracking-tight text-foreground">Available plans</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Plan details and limits come from the backend plan catalog.
           </p>

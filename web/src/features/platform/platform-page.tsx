@@ -24,7 +24,7 @@ const columns: DataTableColumn<PlatformTenantDto>[] = [
       <div className="min-w-0">
         <Link
           to={`/platform/tenants/${tenant.id}`}
-          className="truncate text-sm font-medium text-foreground hover:text-primary"
+          className="truncate text-sm font-medium text-foreground hover:text-link"
         >
           {tenant.name}
         </Link>

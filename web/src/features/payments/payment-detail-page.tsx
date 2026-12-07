@@ -328,7 +328,7 @@ export function PaymentDetailPage() {
                       </div>
                       <Link
                         to={`/webhooks?search=${encodeURIComponent(event.providerEventId)}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-link hover:underline"
                       >
                         Open in webhooks
                         <ExternalLink className="size-3" aria-hidden />
@@ -357,7 +357,7 @@ export function PaymentDetailPage() {
               ) : order ? (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <Link to={`/orders/${order.id}`} className="font-medium text-primary hover:underline">
+                    <Link to={`/orders/${order.id}`} className="font-medium text-link hover:underline">
                       {order.orderNumber}
                     </Link>
                     <StatusBadge tone={orderStatusMeta(order.status).tone}>

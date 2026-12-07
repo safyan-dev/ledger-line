@@ -27,7 +27,7 @@ export function RecentPayments() {
           <CardTitle className="text-base">Recent payments</CardTitle>
           <CardDescription>Latest provider transactions recorded.</CardDescription>
         </div>
-        <Link to="/payments" className="text-xs font-medium text-primary hover:underline">
+        <Link to="/payments" className="text-xs font-medium text-link hover:underline">
           View all
         </Link>
       </CardHeader>

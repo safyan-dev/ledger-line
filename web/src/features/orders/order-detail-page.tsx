@@ -286,8 +286,8 @@ export function OrderDetailPage() {
 
       <div className="mt-6">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-tight">Payment attempts</h2>
-          <Link to={`/payments?orderId=${order.id}`} className="text-xs font-medium text-primary hover:underline">
+          <h2 className="font-sans text-sm font-semibold tracking-tight">Payment attempts</h2>
+          <Link to={`/payments?orderId=${order.id}`} className="text-xs font-medium text-link hover:underline">
             Open in payments
           </Link>
         </div>
@@ -318,8 +318,8 @@ export function OrderDetailPage() {
 
       <div className="mt-6">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-tight">Reconciliation trail</h2>
-          <Link to={`/reconciliation?orderId=${order.id}`} className="text-xs font-medium text-primary hover:underline">
+          <h2 className="font-sans text-sm font-semibold tracking-tight">Reconciliation trail</h2>
+          <Link to={`/reconciliation?orderId=${order.id}`} className="text-xs font-medium text-link hover:underline">
             Open in reconciliation
           </Link>
         </div>

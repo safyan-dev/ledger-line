@@ -23,14 +23,36 @@ export function BrandLogo({ className }: { className?: string }) {
   )
 }
 
-export function BrandMark({ className, subtitle = true }: { className?: string; subtitle?: boolean }) {
+export function BrandMark({
+  className,
+  subtitle = true,
+  inverted = false,
+}: {
+  className?: string
+  subtitle?: boolean
+  inverted?: boolean
+}) {
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
-      <BrandLogo className="size-8 shadow-sm" />
+      <BrandLogo className="size-8" />
       <div className="leading-none">
-        <p className="text-[15px] font-semibold tracking-tight text-foreground">Ledgerline</p>
+        <p
+          className={cn(
+            'font-display text-[19px] font-medium tracking-tight',
+            inverted ? 'text-on-dark' : 'text-foreground',
+          )}
+        >
+          Ledgerline
+        </p>
         {subtitle ? (
-          <p className="mt-1 text-[11px] font-medium text-muted-foreground">Payment reconciliation</p>
+          <p
+            className={cn(
+              'mt-1 text-[11px] font-medium',
+              inverted ? 'text-on-dark-soft' : 'text-muted-foreground',
+            )}
+          >
+            Payment reconciliation
+          </p>
         ) : null}
       </div>
     </div>

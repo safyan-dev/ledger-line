@@ -7,6 +7,7 @@ export function SectionHeading({
   description,
   align = 'left',
   action,
+  level = 2,
   className,
 }: {
   eyebrow?: string
@@ -14,8 +15,11 @@ export function SectionHeading({
   description?: string
   align?: 'left' | 'center'
   action?: ReactNode
+  level?: 1 | 2
   className?: string
 }) {
+  const Heading = level === 1 ? 'h1' : 'h2'
+
   return (
     <div
       className={cn(
@@ -26,11 +30,11 @@ export function SectionHeading({
     >
       <div className={cn('max-w-2xl', align === 'center' && 'text-center')}>
         {eyebrow ? (
-          <p className="inline-flex items-center rounded-full bg-primary-subdued px-2.5 py-1 text-micro-cap uppercase text-primary-press">
+          <p className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-micro-cap uppercase text-muted-foreground">
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="mt-3 text-display-md font-light text-foreground sm:text-display-lg">{title}</h2>
+        <Heading className="mt-3 text-display-md text-foreground sm:text-display-lg">{title}</Heading>
         {description ? <p className="mt-3 text-body-md text-muted-foreground">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

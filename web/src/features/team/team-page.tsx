@@ -248,7 +248,7 @@ export function TeamPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">Team members</h2>
+          <h2 className="font-sans text-lg font-semibold tracking-tight text-foreground">Team members</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Manage workspace access and pending invitations. Signed in as {roleLabel(role)}.
           </p>

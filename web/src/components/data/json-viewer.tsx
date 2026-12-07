@@ -20,17 +20,17 @@ export function JsonViewer({ value, className }: { value: string; className?: st
   }
 
   return (
-    <div className={cn('relative rounded-lg border bg-slate-950', className)}>
+    <div className={cn('relative rounded-lg border border-white/10 bg-surface-dark', className)}>
       <Button
         variant="ghost"
         size="sm"
         onClick={copy}
-        className="absolute right-2 top-2 z-10 h-7 gap-1.5 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+        className="absolute right-2 top-2 z-10 h-7 gap-1.5 text-on-dark-soft hover:bg-white/10 hover:text-on-dark"
       >
         {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
         {copied ? 'Copied' : 'Copy'}
       </Button>
-      <pre className="max-h-[380px] overflow-auto p-4 pr-24 text-xs leading-relaxed text-slate-100">
+      <pre className="max-h-[380px] overflow-auto p-4 pr-24 font-mono text-xs leading-relaxed text-on-dark">
         <code>{formatted}</code>
       </pre>
     </div>

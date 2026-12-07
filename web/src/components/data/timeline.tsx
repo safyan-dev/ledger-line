@@ -14,7 +14,7 @@ const dotTones: Record<NonNullable<TimelineItem['tone']>, string> = {
   info: 'bg-primary',
   warning: 'bg-warning',
   danger: 'bg-destructive',
-  neutral: 'bg-slate-400',
+  neutral: 'bg-muted-foreground',
 }
 
 export function Timeline({ items, className }: { items: TimelineItem[]; className?: string }) {

@@ -32,7 +32,7 @@ export function StatCard({
                     ? 'bg-destructive/10 text-destructive'
                     : delta.tone === 'neutral'
                       ? 'bg-muted text-muted-foreground'
-                      : 'bg-success/10 text-success',
+                      : 'bg-success/10 text-success-foreground',
                 )}
               >
                 {delta.value}

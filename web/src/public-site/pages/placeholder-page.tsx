@@ -21,7 +21,7 @@ export function PlaceholderPage({
     <section className="relative overflow-hidden border-b border-border/70">
       <GradientMesh />
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <SectionHeading eyebrow={eyebrow} title={title} description={description} />
+        <SectionHeading level={1} eyebrow={eyebrow} title={title} description={description} />
 
         <Card className="mt-10 gap-0 border-border/80 bg-card/90 py-0 backdrop-blur-sm">
           <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">

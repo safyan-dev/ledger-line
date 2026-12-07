@@ -35,16 +35,16 @@ function Hero() {
       <GradientMesh />
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16 lg:pb-24 lg:pt-24">
         <div className="max-w-xl">
-          <p className="inline-flex items-center gap-2 rounded-full bg-primary-subdued px-2.5 py-1 text-micro-cap uppercase text-primary-press">
+          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-micro-cap uppercase text-muted-foreground">
             <span className="size-1.5 rounded-full bg-primary" aria-hidden />
             Payment operations
           </p>
 
-          <h1 className="mt-6 font-light text-[2.25rem] leading-[1.08] tracking-[-0.025em] text-foreground sm:text-display-xl lg:text-display-xxl">
+          <h1 className="mt-6 text-[2.25rem] leading-[1.08] tracking-[-0.025em] text-foreground sm:text-display-xl lg:text-display-xxl">
             Take control of your payment reconciliation.
           </h1>
 
-          <p className="mt-5 text-body-lg text-ink-secondary">
+          <p className="mt-5 text-body-lg text-muted-foreground">
             Track payments, match transactions with orders, identify discrepancies, and give your finance
             team a clear view of every payment.
           </p>
@@ -80,7 +80,7 @@ function Hero() {
 function Problems() {
   return (
     <section className="border-b border-border/70 bg-card">
-      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <SectionHeading
           eyebrow="The problem"
           title="Reconciliation breaks where the systems stop talking."
@@ -90,7 +90,7 @@ function Problems() {
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {problems.map((problem) => (
             <div key={problem.title} className="rounded-lg border bg-background p-5">
-              <h3 className="text-sm font-semibold text-foreground">{problem.title}</h3>
+              <h3 className="font-sans text-base font-semibold text-foreground">{problem.title}</h3>
               <p className="mt-2 text-body-md leading-6 text-muted-foreground">{problem.description}</p>
             </div>
           ))}
@@ -103,7 +103,7 @@ function Problems() {
 function Capabilities() {
   return (
     <section className="border-b border-border/70">
-      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <SectionHeading
           eyebrow="Capabilities"
           title="One workspace for the whole payment lifecycle."
@@ -131,7 +131,7 @@ function Capabilities() {
 function HowItWorks() {
   return (
     <section className="border-b border-border/70 bg-card">
-      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <SectionHeading
           eyebrow="How it works"
           title="From order to a decision finance can defend."
@@ -150,18 +150,18 @@ function HowItWorks() {
           <ol className="space-y-4">
             {steps.slice(0, 4).map((step, index) => (
               <li key={step.title} className="flex gap-4">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full border bg-background text-xs font-semibold text-primary">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full border bg-background text-xs font-semibold text-link">
                   {index + 1}
                 </span>
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">{step.title}</h3>
+                  <h3 className="font-sans text-base font-semibold text-foreground">{step.title}</h3>
                   <p className="mt-1 text-body-md leading-6 text-muted-foreground">{step.description}</p>
                 </div>
               </li>
             ))}
           </ol>
 
-          <div className="rounded-2xl border bg-background p-4 sm:p-6">
+          <div className="rounded-lg border bg-background p-4 sm:p-6">
             <ReconciliationDiagram className="h-auto w-full" />
             <p className="mt-4 text-center text-xs text-muted-foreground">
               Each comparison produces a recorded outcome and the strategy that produced it.
@@ -178,7 +178,7 @@ function PricingPreview() {
 
   return (
     <section className="border-b border-border/70">
-      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <SectionHeading
           eyebrow="Pricing"
           title="Start free. Move up when volume does."
@@ -240,23 +240,33 @@ function PricingPreview() {
 function FinalCta() {
   return (
     <section>
-      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="rounded-lg border border-ink/10 bg-canvas-cream px-6 py-10 text-center text-ink shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:px-10">
-          <h2 className="text-display-md font-light text-ink sm:text-display-lg">
+      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+        <div className="rounded-lg bg-primary px-6 py-12 text-center text-primary-foreground sm:px-12">
+          <h2 className="text-display-md text-primary-foreground sm:text-display-lg">
             Know where every payment stands.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-body-md text-ink-secondary">
+          <p className="mx-auto mt-3 max-w-xl text-body-md text-primary-foreground/80">
             Create a workspace, record your first orders and payments, and let reconciliation show you what
             needs attention.
           </p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button size="lg" asChild>
+            <Button
+              size="lg"
+              variant="secondary"
+              className="border border-transparent bg-canvas text-ink hover:bg-surface-soft"
+              asChild
+            >
               <Link to="/sign-up">
                 Get started free
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button
+              size="lg"
+              variant="outline"
+              className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+              asChild
+            >
               <Link to="/demo">
                 <CircleCheck className="size-4" aria-hidden />
                 Explore the demo

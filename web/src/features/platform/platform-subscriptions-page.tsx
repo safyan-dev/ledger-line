@@ -136,7 +136,7 @@ function SubscriptionDetailsDialog({
             <div className="space-y-5">
               <DetailList>
                 <DetailRow label="Tenant">
-                  <Link className="text-primary hover:underline" to={`/platform/tenants/${item.tenantId}`} onClick={onClose}>
+                  <Link className="text-link hover:underline" to={`/platform/tenants/${item.tenantId}`} onClick={onClose}>
                     {item.tenantName}
                     <ExternalLink className="ml-1 inline size-3" aria-hidden />
                   </Link>
@@ -294,7 +294,7 @@ export function PlatformSubscriptionsPage() {
       cell: (item) => (
         <Link
           to={`/platform/tenants/${item.tenantId}`}
-          className="text-sm font-medium text-foreground hover:text-primary"
+          className="text-sm font-medium text-foreground hover:text-link"
         >
           {item.tenantName}
         </Link>

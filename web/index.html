@@ -9,7 +9,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws: wss:; base-uri 'self'; form-action 'self'"
     />
-    <meta name="theme-color" content="#533AFD" />
+    <meta name="theme-color" content="#faf9f5" />
     <meta
       name="description"
       content="Ledgerline — a payment operations workspace that reconciles provider payment events against orders with tiered matching, idempotent ingestion, and an audited exception queue."
@@ -29,7 +29,7 @@
           if (dark) document.documentElement.classList.add('dark')
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
           var meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) meta.content = dark ? '#1c1e54' : '#533AFD'
+          if (meta) meta.content = dark ? '#181715' : '#faf9f5'
         } catch (error) {
           // Storage unavailable: fall back to the light tokens.
         }
@@ -40,8 +40,8 @@
       body {
         margin: 0;
         min-height: 100%;
-        background: #ffffff;
-        color: #0d253d;
+        background: #faf9f5;
+        color: #141413;
         font-family: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       }
 
@@ -51,22 +51,22 @@
          bundle (and its tokens) has loaded. Keep them in step. */
       html.dark,
       html.dark body {
-        background: oklch(0.27 0.096 276.2);
-        color: oklch(0.958 0.02 279.9);
+        background: oklch(0.205 0.0042 84.59);
+        color: oklch(0.9818 0.0054 95.1);
       }
 
       html.dark .boot-mark {
-        background: oklch(0.673 0.182 276.935);
-        color: oklch(0.227 0.101 273.4);
+        background: oklch(0.7 0.12 40);
+        color: oklch(0.205 0.0042 84.59);
       }
 
       html.dark .boot-subtitle {
-        color: oklch(0.761 0.07 280);
+        color: oklch(0.6965 0.0106 87.49);
       }
 
       html.dark .boot-spinner {
-        border-color: oklch(0.339 0.112 276.7);
-        border-top-color: oklch(0.673 0.182 276.935);
+        border-color: oklch(0.2572 0.0063 78.21);
+        border-top-color: oklch(0.7 0.12 40);
       }
 
       #boot {
@@ -82,9 +82,9 @@
         width: 36px;
         height: 36px;
         place-items: center;
-        border-radius: 10px;
-        background: #533afd;
-        color: #fff;
+        border-radius: 8px;
+        background: #cc785c;
+        color: #faf9f5;
       }
 
       .boot-mark svg {
@@ -98,21 +98,22 @@
       }
 
       .boot-title {
-        font-size: 14px;
-        font-weight: 600;
+        font-family: "Tiempos Headline", "Cormorant Garamond", Garamond, "Times New Roman", serif;
+        font-size: 18px;
+        font-weight: 500;
         letter-spacing: -0.01em;
       }
 
       .boot-subtitle {
-        color: #64748d;
+        color: #6c6a64;
         font-size: 11px;
       }
 
       .boot-spinner {
         width: 16px;
         height: 16px;
-        border: 2px solid #e3e8ee;
-        border-top-color: #533afd;
+        border: 2px solid #e6dfd8;
+        border-top-color: #cc785c;
         border-radius: 999px;
         animation: boot-spin 0.8s linear infinite;
       }

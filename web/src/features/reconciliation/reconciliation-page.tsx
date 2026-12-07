@@ -43,7 +43,7 @@ function paymentLink(record: ReconciliationRecordDto) {
   return (
     <Link
       to={`/payments/${record.paymentId}`}
-      className="font-mono text-xs font-medium text-foreground hover:text-primary hover:underline"
+      className="font-mono text-xs font-medium text-foreground hover:text-link hover:underline"
     >
       {record.providerPaymentId ?? record.paymentId}
     </Link>
@@ -72,7 +72,7 @@ const columns: DataTableColumn<ReconciliationRecordDto>[] = [
     className: 'hidden lg:table-cell',
     cell: (record) =>
       record.orderId ? (
-        <Link to={`/orders/${record.orderId}`} className="text-sm text-primary hover:underline">
+        <Link to={`/orders/${record.orderId}`} className="text-sm text-link hover:underline">
           {record.orderNumber ?? 'Linked order'}
         </Link>
       ) : (
@@ -108,7 +108,7 @@ const columns: DataTableColumn<ReconciliationRecordDto>[] = [
           record.difference < 0
             ? 'font-medium text-warning-foreground'
             : record.difference > 0
-              ? 'font-medium text-primary'
+              ? 'font-medium text-link'
               : undefined
         }
       />
@@ -170,7 +170,7 @@ export function ReconciliationPage() {
     <>
       <PageHeader
         title="Reconciliation"
-        description="Investigate why payments matched, or why they need attention."
+        description="Investigate outcomes, resolve exceptions, and retain a defensible record of every decision."
         actions={
           <Button onClick={() => setMatchOpen(true)}>
             <Link2 className="size-4" aria-hidden />
@@ -184,7 +184,7 @@ export function ReconciliationPage() {
           value={outcome || 'all'}
           onValueChange={(value) => update({ outcome: value === 'all' ? undefined : value, reason: undefined })}
         >
-          <TabsList className="h-9 flex-wrap">
+          <TabsList className="h-9 max-w-full justify-start overflow-x-auto">
             {tabs.map((tab) => (
               <TabsTrigger key={tab.value} value={tab.value} className="text-xs">
                 {tab.label}
@@ -199,7 +199,7 @@ export function ReconciliationPage() {
             <button
               type="button"
               onClick={() => update({ orderId: undefined })}
-              className="text-foreground hover:text-primary"
+              className="text-foreground hover:text-link"
               aria-label="Clear order filter"
             >
               <X className="size-3.5" aria-hidden />
@@ -208,7 +208,7 @@ export function ReconciliationPage() {
         ) : null}
       </div>
 
-      <FilterBar>
+      <FilterBar className="rounded-lg border border-border/80 bg-card p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <SearchInput
           key={search}
           defaultValue={search}

@@ -37,7 +37,7 @@ const columns: DataTableColumn<PaymentListItemDto>[] = [
           <Link
             to={`/orders/${payment.orderId}`}
             onClick={(event) => event.stopPropagation()}
-            className="mt-1 block truncate text-[11px] text-primary hover:underline md:hidden"
+            className="mt-1 block truncate text-[11px] text-link hover:underline md:hidden"
           >
             {payment.orderNumber ?? 'Linked order'}
           </Link>
@@ -56,7 +56,7 @@ const columns: DataTableColumn<PaymentListItemDto>[] = [
         <Link
           to={`/orders/${payment.orderId}`}
           onClick={(event) => event.stopPropagation()}
-          className="text-sm text-primary hover:underline"
+          className="text-sm text-link hover:underline"
         >
           {payment.orderNumber ?? 'Linked order'}
         </Link>
@@ -173,7 +173,7 @@ export function PaymentsPage() {
         {orderId ? (
           <span className="inline-flex h-9 items-center gap-2 rounded-md border bg-muted/40 px-2.5 text-xs text-muted-foreground">
             Filtered by order
-            <Link to="/payments" className="text-foreground hover:text-primary" aria-label="Clear order filter">
+            <Link to="/payments" className="text-foreground hover:text-link" aria-label="Clear order filter">
               <X className="size-3.5" aria-hidden />
             </Link>
           </span>

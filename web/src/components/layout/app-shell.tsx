@@ -20,7 +20,7 @@ export function AppShell() {
   }, [pathname])
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh bg-muted/40">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -34,7 +34,7 @@ export function AppShell() {
           <main
             id="main"
             ref={mainRef}
-            className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 lg:px-8 lg:py-8"
+            className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 lg:px-8 lg:py-7"
           >
             <Outlet />
           </main>

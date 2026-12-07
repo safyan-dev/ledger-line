@@ -83,7 +83,7 @@ export function PlatformDashboardPage() {
                   <div className="min-w-0">
                     <Link
                       to={`/platform/tenants/${tenant.id}`}
-                      className="truncate text-sm font-medium text-foreground hover:text-primary"
+                      className="truncate text-sm font-medium text-foreground hover:text-link"
                     >
                       {tenant.name}
                     </Link>
@@ -121,7 +121,7 @@ export function PlatformDashboardPage() {
                     <div className="min-w-0">
                       <Link
                         to={`/platform/tenants/${subscription.tenantId}`}
-                        className="truncate text-sm font-medium text-foreground hover:text-primary"
+                        className="truncate text-sm font-medium text-foreground hover:text-link"
                       >
                         {subscription.tenantName}
                       </Link>

@@ -21,24 +21,24 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
   return (
     <Card
       className={cn(
-        'h-full gap-0 py-0 shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        'h-full gap-0 py-0',
         featured
-          ? 'border-transparent bg-brand-dark text-primary-foreground shadow-[0_18px_50px_-24px_rgba(28,30,84,0.85)]'
-          : 'border-border/80',
+          ? 'border-primary/30 bg-surface-dark text-on-dark shadow-[0_18px_50px_-24px_rgba(20,20,19,0.65)] dark:bg-surface-dark-elevated'
+          : 'border-border bg-card',
         className,
       )}
     >
       <CardContent className="flex h-full flex-col gap-5 p-6 sm:p-8">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className={cn('text-heading-lg font-light', featured ? 'text-primary-foreground' : 'text-foreground')}>
+            <h3 className={cn('font-sans text-heading-lg', featured ? 'text-on-dark' : 'text-foreground')}>
               {plan.name}
             </h3>
             {featured ? (
-              <Badge className="border-transparent bg-primary-subdued text-primary-press">Recommended</Badge>
+              <Badge className="border-transparent bg-primary text-primary-foreground">Recommended</Badge>
             ) : null}
           </div>
-          <p className={cn('text-body-md', featured ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
+          <p className={cn('text-body-md', featured ? 'text-on-dark-soft' : 'text-muted-foreground')}>
             {plan.tagline}
           </p>
         </div>
@@ -46,14 +46,14 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
         <div>
           <p
             className={cn(
-              'text-display-md font-light',
-              featured ? 'text-primary-foreground' : 'text-foreground',
+              'font-display text-display-md',
+              featured ? 'text-on-dark' : 'text-foreground',
             )}
           >
             {plan.priceNote}
           </p>
           <p
-            className={cn('mt-1 text-caption', featured ? 'text-primary-foreground/70' : 'text-muted-foreground')}
+            className={cn('mt-1 text-caption', featured ? 'text-on-dark-soft' : 'text-muted-foreground')}
           >
             {plan.audience}
           </p>
@@ -62,7 +62,7 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
         <dl
           className={cn(
             'grid grid-cols-2 gap-3 border-y py-4',
-            featured ? 'border-primary-foreground/15' : 'border-border',
+            featured ? 'border-white/10' : 'border-border',
           )}
         >
           {plan.limits.slice(0, 4).map((limit) => (
@@ -70,12 +70,12 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
               <dt
                 className={cn(
                   'text-micro uppercase',
-                  featured ? 'text-primary-foreground/70' : 'text-muted-foreground',
+                  featured ? 'text-on-dark-soft' : 'text-muted-foreground',
                 )}
               >
                 {limit.label}
               </dt>
-              <dd className={cn('mt-0.5 text-body-tabular', featured ? 'text-primary-foreground' : 'text-foreground')}>
+              <dd className={cn('mt-0.5 text-body-tabular', featured ? 'text-on-dark' : 'text-foreground')}>
                 {limit.display}
               </dd>
             </div>
@@ -86,7 +86,7 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
           {included.slice(0, 4).map((feature) => (
             <li
               key={feature.key}
-              className={cn('flex gap-2', featured ? 'text-primary-foreground/80' : 'text-muted-foreground')}
+              className={cn('flex gap-2', featured ? 'text-on-dark-soft' : 'text-muted-foreground')}
             >
               <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
               <span>{feature.label}</span>
@@ -95,9 +95,9 @@ export function PlanPreviewCard({ plan, className }: { plan: Plan; className?: s
           {excluded.slice(0, 1).map((feature) => (
             <li
               key={feature.key}
-              className={cn('flex gap-2', featured ? 'text-primary-foreground/70' : 'text-muted-foreground')}
+              className={cn('flex gap-2', featured ? 'text-on-dark-soft' : 'text-muted-foreground')}
             >
-              <Minus className={cn('mt-0.5 size-4 shrink-0', featured ? 'text-primary-foreground/50' : 'text-muted-foreground/60')} aria-hidden />
+              <Minus className={cn('mt-0.5 size-4 shrink-0', featured ? 'text-on-dark-soft/70' : 'text-muted-foreground/60')} aria-hidden />
               <span>{feature.label}</span>
             </li>
           ))}

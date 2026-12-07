@@ -15,14 +15,14 @@ export function FeatureCard({
   const Icon = capability.icon
 
   return (
-    <Card className={cn('gap-0 border-border/80 py-0 shadow-[0_1px_2px_rgba(15,23,42,0.04)]', className)}>
+    <Card className={cn('gap-0 py-0', className)}>
       <CardContent className="flex h-full flex-col gap-4 p-6 sm:p-8">
-        <div className="flex size-9 items-center justify-center rounded-lg bg-primary-subdued/60 text-primary-deep">
+        <div className="flex size-9 items-center justify-center rounded-md bg-primary/10 text-primary">
           <Icon className="size-[18px]" aria-hidden />
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-heading-sm font-light text-foreground">{capability.title}</h3>
+          <h3 className="font-sans text-heading-sm text-foreground">{capability.title}</h3>
           {variant === 'summary' ? (
             <p className="text-body-md leading-6 text-muted-foreground">{capability.solution}</p>
           ) : (

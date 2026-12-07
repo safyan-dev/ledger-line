@@ -106,7 +106,7 @@ export function AcceptInvitationPage() {
   if (!token) {
     return (
       <div className="space-y-4 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Invitation link is incomplete</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-foreground">Invitation link is incomplete</h1>
         <p className="text-sm text-muted-foreground">Ask your workspace administrator for a new invitation link.</p>
         <Button asChild>
           <Link to="/sign-in">Back to sign in</Link>
@@ -120,7 +120,7 @@ export function AcceptInvitationPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Join the workspace</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-foreground">Join the workspace</h1>
         <p className="text-sm leading-6 text-muted-foreground">
           Accept the invitation to add this workspace to your account.
         </p>
@@ -179,7 +179,7 @@ export function AcceptInvitationPage() {
           {needsSignIn ? (
             <div className="space-y-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2.5 text-xs text-warning-foreground">
               <p>An account already exists for this email. Sign in, then accept the invitation.</p>
-              <Link to={signInHref} className="font-medium text-primary hover:underline">
+              <Link to={signInHref} className="font-medium text-link hover:underline">
                 Sign in to accept
               </Link>
             </div>
@@ -198,7 +198,7 @@ export function AcceptInvitationPage() {
 
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{' '}
-            <Link to={signInHref} className="font-medium text-primary hover:underline">
+            <Link to={signInHref} className="font-medium text-link hover:underline">
               Sign in
             </Link>
           </p>

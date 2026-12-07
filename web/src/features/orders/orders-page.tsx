@@ -102,7 +102,7 @@ const columns: DataTableColumn<OrderListItemDto>[] = [
       <Link
         to={`/orders/${order.id}`}
         onClick={(event) => event.stopPropagation()}
-        className="text-xs font-medium text-primary hover:underline"
+        className="text-xs font-medium text-link hover:underline"
       >
         View
       </Link>

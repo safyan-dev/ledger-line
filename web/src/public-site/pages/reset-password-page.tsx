@@ -66,7 +66,7 @@ export function ResetPasswordPage() {
       </Link>
 
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Choose a new password</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-foreground">Choose a new password</h1>
         <p className="text-sm leading-6 text-muted-foreground">
           Reset tokens are single-use and expire after one hour.
         </p>

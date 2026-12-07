@@ -36,7 +36,7 @@ export function UsageSection() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">Usage this period</h2>
+        <h2 className="font-sans text-lg font-semibold tracking-tight text-foreground">Usage this period</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Authoritative usage from the backend for the {data.planName} plan.
         </p>
@@ -48,7 +48,7 @@ export function UsageSection() {
         ))}
       </div>
 
-      <div className="rounded-xl border border-border/80 bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="rounded-lg border border-border/80 bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <h3 className="text-sm font-semibold text-foreground">Plan features</h3>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {data.features.map((feature) => (

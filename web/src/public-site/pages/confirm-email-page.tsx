@@ -73,7 +73,7 @@ export function ConfirmEmailPage() {
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Confirm your email</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-foreground">Confirm your email</h1>
           <p className="text-sm leading-6 text-muted-foreground">{message}</p>
         </div>
 

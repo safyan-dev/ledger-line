@@ -3,8 +3,8 @@ import { cn } from '@/lib/utils'
 import type { Tone } from '@/lib/status'
 
 const tones: Record<Tone, string> = {
-  success: 'border-success/20 bg-success/10 text-success',
-  info: 'border-primary/20 bg-primary/10 text-primary',
+  success: 'border-success/20 bg-success/10 text-success-foreground',
+  info: 'border-primary/20 bg-primary/10 text-link',
   warning: 'border-warning/30 bg-warning/15 text-warning-foreground',
   danger: 'border-destructive/20 bg-destructive/10 text-destructive',
   neutral: 'border-border bg-muted text-muted-foreground',

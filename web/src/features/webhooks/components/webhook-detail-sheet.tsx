@@ -100,7 +100,7 @@ export function WebhookDetailSheet({
                   {event.paymentId ? (
                     <Link
                       to="/payments"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                      className="inline-flex items-center gap-1 text-link hover:underline"
                     >
                       <span className="font-mono text-xs">{event.paymentId.slice(0, 8)}</span>
                       <ExternalLink className="size-3" aria-hidden />

@@ -29,7 +29,7 @@ export function FailedPayments() {
             {payments.data ? ` · ${payments.data.totalCount} total` : ''}.
           </CardDescription>
         </div>
-        <Link to="/payments?status=Failed" className="text-xs font-medium text-primary hover:underline">
+        <Link to="/payments?status=Failed" className="text-xs font-medium text-link hover:underline">
           View all
         </Link>
       </CardHeader>

@@ -52,7 +52,7 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border border-border/80 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        'overflow-hidden rounded-lg border border-border/80 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
         className,
       )}
     >
@@ -127,14 +127,14 @@ export function DataTable<T>({
                     }
                     tabIndex={onRowClick ? 0 : undefined}
                     className={cn(
-                      'border-border/70',
+                      'border-border/70 transition-colors',
                       onRowClick
                         ? 'cursor-pointer hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none'
                         : 'hover:bg-transparent',
                     )}
                   >
                     {columns.map((column) => (
-                      <TableCell key={column.id} className={cn('px-3 py-3 align-middle sm:px-4', column.className)}>
+                      <TableCell key={column.id} className={cn('px-3 py-2.5 align-middle sm:px-4', column.className)}>
                         {column.cell(row)}
                       </TableCell>
                     ))}

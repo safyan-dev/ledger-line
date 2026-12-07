@@ -145,7 +145,7 @@ export function AccountPage() {
           </CardTitle>
           <CardDescription>
             Change your password, or{' '}
-            <Link to="/forgot-password" className="font-medium text-primary hover:underline">
+            <Link to="/forgot-password" className="font-medium text-link hover:underline">
               send yourself a reset link
             </Link>
             .

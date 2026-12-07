@@ -237,7 +237,7 @@ function UserMenu() {
           aria-label="Open user menu"
         >
           <Avatar className="size-6">
-            <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-primary">
+            <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-link">
               {initials(displayName)}
             </AvatarFallback>
           </Avatar>

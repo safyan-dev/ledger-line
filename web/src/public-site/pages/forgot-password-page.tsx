@@ -46,7 +46,7 @@ export function ForgotPasswordPage() {
       </Link>
 
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Reset your password</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-foreground">Reset your password</h1>
         <p className="text-sm leading-6 text-muted-foreground">
           Enter your account email and we will send a single-use reset token.
         </p>
@@ -54,7 +54,7 @@ export function ForgotPasswordPage() {
 
       {sent ? (
         <div className="space-y-5">
-          <div className="flex items-start gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2.5 text-sm text-success">
+          <div className="flex items-start gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2.5 text-sm text-success-foreground">
             <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>If an account exists for that email, a reset token has been sent.</span>
           </div>
