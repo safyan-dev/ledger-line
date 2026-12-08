@@ -14,6 +14,7 @@ import { clearSession, saveSession, sessionFromAuth } from '@/lib/session'
 import { getRootDomain, goToWorkspaceSignIn, workspaceDisplayHost } from '@/lib/workspace-url'
 
 const slugSchema = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
+const LAST_SLUG_KEY = 'ledgerline.lastWorkspaceSlug'
 
 const adminSchema = z.object({
   email: z.string().trim().min(1, 'Enter your email address').email('Enter a valid email address'),
@@ -22,18 +23,34 @@ const adminSchema = z.object({
 
 type AdminFormValues = z.infer<typeof adminSchema>
 
+function readLastSlug(): string {
+  try {
+    return window.localStorage.getItem(LAST_SLUG_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function rememberSlug(slug: string): void {
+  try {
+    window.localStorage.setItem(LAST_SLUG_KEY, slug)
+  } catch {
+    // Non-fatal.
+  }
+}
+
 export function WorkspaceSignInEntry({
   heading = 'Sign in to your workspace',
-  description = 'Ledgerline workspaces live on their own subdomain. Enter your workspace slug to continue.',
+  description = 'The system cannot know which workspace you belong to until you choose it. Enter your workspace slug — we open your subdomain, then you sign in there.',
 }: {
   heading?: string
   description?: string
 }) {
-  const [slug, setSlug] = useState('')
+  const [slug, setSlug] = useState(() => (typeof window !== 'undefined' ? readLastSlug() : ''))
   const [error, setError] = useState<string | null>(null)
   const [showAdmin, setShowAdmin] = useState(false)
   const root = typeof window !== 'undefined' ? getRootDomain() : null
-  const preview = slug && slugSchema.test(slug) && root ? workspaceDisplayHost(slug) : null
+  const preview = slug && slugSchema.test(slug.trim().toLowerCase()) && root ? workspaceDisplayHost(slug.trim().toLowerCase()) : null
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -43,11 +60,12 @@ export function WorkspaceSignInEntry({
       setError('Use a valid workspace slug (lowercase letters, numbers, hyphens).')
       return
     }
+    rememberSlug(next)
     if (!goToWorkspaceSignIn(next)) {
       setError(
         root
           ? 'Could not open that workspace URL. Check the slug and try again.'
-          : 'Workspace URLs are not configured for this host. Set VITE_ROOT_DOMAIN or use a tenant subdomain.',
+          : 'Workspace URLs are not configured for this host. Set VITE_ROOT_DOMAIN, or open the marketing site on localhost.',
       )
     }
   }
@@ -58,6 +76,19 @@ export function WorkspaceSignInEntry({
         <h1 className="text-2xl font-medium tracking-tight text-foreground">{heading}</h1>
         <p className="text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
+
+      <ol className="space-y-2 rounded-lg border bg-card px-3.5 py-3 text-caption text-muted-foreground">
+        <li>
+          <span className="font-medium text-foreground">1.</span> Enter the workspace slug you chose at signup
+        </li>
+        <li>
+          <span className="font-medium text-foreground">2.</span> We take you to{' '}
+          <span className="font-mono text-foreground">{`{slug || 'your-team'}.${root ?? 'your-domain'}`}</span>
+        </li>
+        <li>
+          <span className="font-medium text-foreground">3.</span> Sign in with email and password on that host
+        </li>
+      </ol>
 
       <form className="space-y-5" onSubmit={onSubmit} noValidate>
         <div className="space-y-1.5">
@@ -95,7 +126,7 @@ export function WorkspaceSignInEntry({
         ) : null}
 
         <Button className="w-full" size="lg" type="submit">
-          Continue to sign in
+          Continue to your workspace
           <ArrowRight className="size-4" aria-hidden />
         </Button>
       </form>
@@ -146,7 +177,7 @@ function PlatformAdminSignIn() {
 
       if (response.tenant) {
         clearSession()
-        setFormError('Use your workspace subdomain to sign in as a member.')
+        setFormError('Use Continue to your workspace above, then sign in on your subdomain.')
         return
       }
 
@@ -155,6 +186,10 @@ function PlatformAdminSignIn() {
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         setFormError('Email or password is incorrect.')
+        return
+      }
+      if (error instanceof ApiError && error.code === 'auth.tenant_required') {
+        setFormError('Workspace members must sign in on their workspace subdomain. Use the slug form above.')
         return
       }
       setFormError(errorMessage(error))

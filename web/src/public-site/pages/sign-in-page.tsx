@@ -45,6 +45,12 @@ function TenantSignInForm({ tenantSlug }: { tenantSlug: string }) {
   const [formError, setFormError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
 
+  try {
+    window.localStorage.setItem('ledgerline.lastWorkspaceSlug', tenantSlug)
+  } catch {
+    // Non-fatal.
+  }
+
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
@@ -85,7 +91,9 @@ function TenantSignInForm({ tenantSlug }: { tenantSlug: string }) {
           return
         }
         if (error.code === 'auth.tenant_required') {
-          setFormError('Sign in at your workspace subdomain.')
+          setFormError(
+            'This host is not a workspace subdomain. Open Sign in from the marketing site, enter your workspace slug, then sign in there.',
+          )
           return
         }
         if (error.code === 'auth.tenant_membership_required') {

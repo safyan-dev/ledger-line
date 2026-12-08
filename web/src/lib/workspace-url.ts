@@ -16,8 +16,16 @@ const ROOT_DOMAIN = (import.meta.env.VITE_ROOT_DOMAIN as string | undefined)?.to
 function rootDomainFor(hostname: string): string | null {
   if (ROOT_DOMAIN) return ROOT_DOMAIN
 
-  // Development default: `<tenant>.localhost`. Also covers bare localhost.
-  if (hostname === 'localhost' || hostname.endsWith('.localhost')) return 'localhost'
+  // Development default: `<tenant>.localhost`. Loopback IPs must rewrite to
+  // localhost subdomains — `acme.127.0.0.1` is not a valid host.
+  if (
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    hostname === '127.0.0.1' ||
+    hostname === '::1'
+  ) {
+    return 'localhost'
+  }
 
   // No configured root and a public suffix we cannot resolve without the public
   // suffix list: refuse to rewrite rather than send the user to a wrong origin.

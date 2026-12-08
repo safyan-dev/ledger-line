@@ -307,11 +307,6 @@ export function TopBar() {
       <CommandMenu />
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
-        <span className="hidden items-center gap-1.5 rounded-md border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground sm:inline-flex">
-          <span className="size-1.5 rounded-full bg-success" aria-hidden />
-          Demo
-        </span>
-
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" className="text-muted-foreground" asChild>
