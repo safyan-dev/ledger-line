@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -45,11 +45,13 @@ function TenantSignInForm({ tenantSlug }: { tenantSlug: string }) {
   const [formError, setFormError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
 
-  try {
-    window.localStorage.setItem('ledgerline.lastWorkspaceSlug', tenantSlug)
-  } catch {
-    // Non-fatal.
-  }
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('ledgerline.lastWorkspaceSlug', tenantSlug)
+    } catch {
+      // Non-fatal.
+    }
+  }, [tenantSlug])
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
