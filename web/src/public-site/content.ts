@@ -308,7 +308,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'How does a business get started?',
     answer:
-      'Create a workspace from the Get started link, choose a plan and record your first orders and payments. You can change plans later in workspace settings.',
+      'Create a workspace from Start free, choose a plan and record your first orders and payments. You can change plans later in workspace settings.',
   },
 ]
 
@@ -368,5 +368,63 @@ export const contactChannels = [
     title: 'Security',
     description: 'Report a suspected vulnerability or a data-handling concern.',
     value: 'security@ledgerline.local',
+  },
+]
+
+export type ProductModule = {
+  index: string
+  eyebrow: string
+  title: string
+  description: string
+  points: string[]
+  shot: 'dashboard' | 'payments' | 'reconciliation'
+  shotAlt: string
+}
+
+export const productModules: ProductModule[] = [
+  {
+    index: '01',
+    eyebrow: 'Capture',
+    title: 'Every provider event becomes one payment record.',
+    description:
+      'Signed events are verified, stored raw and processed into a single transaction. A retried delivery is counted as a duplicate, not a second payment.',
+    points: [
+      'Idempotent webhook ingestion',
+      'Duplicate protection by event identity and payload',
+      'Provider identifiers kept on the record',
+    ],
+    shot: 'payments',
+    shotAlt:
+      'Ledgerline payments table showing provider transactions, linked orders, amounts and reconciliation status.',
+  },
+  {
+    index: '02',
+    eyebrow: 'Reconcile',
+    title: 'Match on evidence, not guesswork.',
+    description:
+      'The matching cascade compares each payment with candidate orders, then records the strategy and reason behind the outcome so anyone can review it later.',
+    points: [
+      'Configurable matching cascade',
+      'Expected, actual and difference on every record',
+      'Matched, mismatched, overpaid and ambiguous outcomes',
+    ],
+    shot: 'reconciliation',
+    shotAlt:
+      'Ledgerline reconciliation table comparing expected and actual amounts, outcomes and matching rules.',
+  },
+  {
+    index: '03',
+    eyebrow: 'Review',
+    title: 'Give every exception a decision.',
+    description:
+      'Unmatched and mismatched payments land in one queue ordered by age and SLA exposure. Resolving a break records the actor, timestamp and reason.',
+    points: [
+      'One review queue for open exceptions',
+      'Manual match and refund controls',
+      'Audit history that survives month-end',
+    ],
+    shot: 'dashboard',
+    shotAlt:
+      'Ledgerline reconciliation dashboard showing matched coverage, exception totals and the review queue.',
   },
 ]

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { FinalCTA } from '@/public-site/components/final-cta'
 import { PageHero } from '@/public-site/components/page-hero'
-import { ReconciliationDiagram } from '@/public-site/components/reconciliation-diagram'
+import { ProductShot } from '@/public-site/components/product-shot'
 import { Section } from '@/public-site/components/section'
 import { SectionHeading } from '@/public-site/components/section-heading'
 import { PageMeta } from '@/public-site/seo/page-meta'
@@ -78,6 +78,7 @@ export function HowItWorksPage() {
     <>
       <PageMeta page="howItWorks" />
       <PageHero
+        align="center"
         eyebrow="How it works"
         title="From order to a decision finance can defend."
         description="Reconciliation is a pipeline. Every stage produces a record, and every record can be traced back to the order and provider event that created it."
@@ -95,9 +96,12 @@ export function HowItWorksPage() {
           </>
         }
       >
-        <div className="rounded-lg border bg-card p-4 sm:p-6">
-          <ReconciliationDiagram className="h-auto w-full" />
-        </div>
+        <ProductShot
+          shot="reconciliation"
+          variant="hero"
+          priority
+          alt="Ledgerline reconciliation results showing expected and actual amounts, outcomes and matching rules."
+        />
       </PageHero>
 
       <Section tone="card" bordered>
@@ -106,18 +110,17 @@ export function HowItWorksPage() {
           title="Six stages, each with its own record."
           description="Nothing is inferred silently. The order, the provider event, the match attempt and the final decision all stay linked."
         />
-        <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {steps.map((step, index) => (
-            <li key={step.title}>
-              <Card className="h-full gap-0 bg-background py-0">
-                <CardContent className="p-6">
-                  <span className="flex size-8 items-center justify-center rounded-full border bg-card text-caption font-semibold text-link">
-                    {index + 1}
-                  </span>
-                  <h3 className="mt-4 font-sans text-heading-md text-foreground">{step.title}</h3>
-                  <p className="mt-2 text-body-md leading-6 text-muted-foreground">{step.description}</p>
-                </CardContent>
-              </Card>
+            <li key={step.title} className="border-t border-border pt-5">
+              <div className="flex items-center gap-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-caption font-semibold text-link">
+                  {index + 1}
+                </span>
+                <span className="h-px flex-1 bg-border" aria-hidden />
+              </div>
+              <h3 className="mt-4 font-sans text-heading-md text-foreground">{step.title}</h3>
+              <p className="mt-2 text-body-md leading-6 text-muted-foreground">{step.description}</p>
             </li>
           ))}
         </ol>
@@ -167,8 +170,8 @@ export function HowItWorksPage() {
       <Section tone="card" bordered>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-micro-cap uppercase text-muted-foreground">
-              <Clock className="size-3" aria-hidden />
+            <p className="flex items-center gap-2 text-caption font-medium text-muted-foreground">
+              <Clock className="size-3.5" aria-hidden />
               Scope
             </p>
             <h2 className="mt-3 font-display text-display-md font-normal text-foreground sm:text-display-lg">
@@ -191,6 +194,7 @@ export function HowItWorksPage() {
       </Section>
 
       <FinalCTA
+        tone="quiet"
         title="See the workflow with your own orders."
         description="Create a workspace, add a first order and payment, and follow the reconciliation record from start to decision."
       />

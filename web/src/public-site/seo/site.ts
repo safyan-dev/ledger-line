@@ -58,9 +58,9 @@ export const publicPageMeta: Record<PublicPageKey, PublicPageMeta> = {
   pricing: {
     key: 'pricing',
     path: '/pricing',
-    title: 'Pricing — Free, Growth and Business plans',
+    title: 'Pricing — Ledgerline plans and usage limits',
     description:
-      'Compare Ledgerline plans, usage limits and reconciliation capabilities. Start free and move up as payment volume grows.',
+      'Compare live Ledgerline plans, usage limits and reconciliation capabilities. Start free and move up as payment volume grows.',
   },
   about: {
     key: 'about',

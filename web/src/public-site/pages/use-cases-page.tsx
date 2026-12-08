@@ -3,17 +3,18 @@ import { ArrowRight, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FinalCTA } from '@/public-site/components/final-cta'
 import { PageHero } from '@/public-site/components/page-hero'
+import { RoleTabs } from '@/public-site/components/role-tabs'
 import { Section } from '@/public-site/components/section'
 import { SectionHeading } from '@/public-site/components/section-heading'
 import { PageMeta } from '@/public-site/seo/page-meta'
 import { useCases } from '@/public-site/content'
-import { cn } from '@/lib/utils'
 
 export function UseCasesPage() {
   return (
     <>
       <PageMeta page="useCases" />
       <PageHero
+        align="center"
         eyebrow="Use cases"
         title="One record for the people who have to explain the numbers."
         description="Finance, operations and reconciliation analysts see the same orders, payments and exceptions. The work changes by role; the source of truth does not."
@@ -21,7 +22,7 @@ export function UseCasesPage() {
           <>
             <Button size="lg" asChild>
               <Link to="/sign-up">
-                Get started free
+                Start free
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Button>
@@ -32,58 +33,48 @@ export function UseCasesPage() {
         }
       />
 
-      {useCases.map((useCase, index) => {
-        const Icon = useCase.icon
-        const reversed = index % 2 === 1
+      <Section tone="card" bordered>
+        <SectionHeading
+          align="center"
+          eyebrow="Choose your view"
+          title="Start with the job you own."
+          description="Each role gets the same underlying records, arranged around the decision they need to make."
+        />
+        <div className="mt-10">
+          <RoleTabs />
+        </div>
+      </Section>
 
-        return (
-          <Section key={useCase.id} id={useCase.id} tone={index % 2 === 0 ? 'card' : 'canvas'} bordered>
-            <div
-              className={cn(
-                'grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14',
-                reversed && 'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]',
-              )}
-            >
-              <div className={cn(reversed && 'lg:order-2')}>
-                <div className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
-                  <Icon className="size-5" aria-hidden />
-                </div>
-                <p className="mt-5 text-micro-cap uppercase text-muted-foreground">{useCase.role}</p>
-                <h2 className="mt-2 font-display text-display-md font-normal text-foreground sm:text-display-lg">
-                  {useCase.title}
-                </h2>
-                <p className="mt-3 text-body-lg leading-7 text-muted-foreground">{useCase.description}</p>
-                <p className="mt-4 text-body-md leading-6 text-muted-foreground">{useCase.detail}</p>
-              </div>
-
-              <div className={cn(reversed && 'lg:order-1')}>
-                <div className="rounded-lg border bg-background p-6 sm:p-8">
-                  <p className="text-micro-cap uppercase text-muted-foreground">What changes</p>
-                  <ul className="mt-4 space-y-3">
-                    {useCase.outcomes.map((outcome) => (
-                      <li
-                        key={outcome}
-                        className="flex gap-3 border-b border-border/70 pb-3 text-body-md leading-6 text-foreground last:border-0 last:pb-0"
-                      >
-                        <Check className="mt-1 size-4 shrink-0 text-success" aria-hidden />
-                        {outcome}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </Section>
-        )
-      })}
-
-      <Section tone="soft" bordered>
+      <Section bordered>
         <SectionHeading
           eyebrow="One workspace"
           title="Different jobs, one shared reconciliation record."
           description="The same payment can be a finance close item, an operations follow-up and a reconciliation break. Ledgerline keeps those views attached to one record instead of three exports."
         />
-        <div className="mt-8">
+        <div className="mt-10 grid gap-8 md:grid-cols-3">
+          {useCases.map((useCase, index) => {
+            const Icon = useCase.icon
+            return (
+              <div key={useCase.id} className="border-t border-border pt-6">
+                <div className="flex items-center justify-between gap-4">
+                  <Icon className="size-4 text-primary" aria-hidden />
+                  <span className="text-caption tabular-nums text-muted-foreground">0{index + 1}</span>
+                </div>
+                <p className="mt-4 text-micro-cap uppercase text-muted-foreground">{useCase.role}</p>
+                <h3 className="mt-2 font-sans text-heading-md text-foreground">{useCase.title}</h3>
+                <ul className="mt-4 space-y-2 text-caption leading-5 text-muted-foreground">
+                  {useCase.outcomes.map((outcome) => (
+                    <li key={outcome} className="flex gap-2">
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden />
+                      {outcome}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+        </div>
+        <div className="mt-10">
           <Button variant="outline" asChild>
             <Link to="/how-it-works">
               See the reconciliation workflow
@@ -94,8 +85,9 @@ export function UseCasesPage() {
       </Section>
 
       <FinalCTA
+        tone="quiet"
         title="Bring your payment operations into one view."
-        description="Start with the free plan, record your first orders and payments, and work the exceptions from a shared queue."
+        description="Start free, record your first orders and payments, and work the exceptions from a shared queue."
       />
     </>
   )

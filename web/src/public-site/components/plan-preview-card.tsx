@@ -118,7 +118,7 @@ export function PlanPreviewCard({
           variant={featured ? 'default' : 'outline'}
           onClick={choose}
         >
-          {plan.monthlyPrice === 0 ? 'Start free' : `Get started with ${plan.name}`}
+          {plan.monthlyPrice === 0 ? 'Start free' : `Start with ${plan.name}`}
           <ArrowRight className="size-4" aria-hidden />
         </Button>
       </CardContent>

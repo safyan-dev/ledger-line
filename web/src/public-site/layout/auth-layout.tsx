@@ -24,7 +24,8 @@ export function AuthLayout() {
         </div>
 
         <div className="relative max-w-md">
-          <p className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-micro-cap uppercase text-muted-foreground">
+          <p className="flex items-center gap-2 text-caption font-medium text-muted-foreground">
+            <span className="h-px w-5 bg-primary" aria-hidden />
             Payment operations
           </p>
           <h2 className="mt-4 text-display-lg leading-tight text-foreground">

@@ -12,6 +12,8 @@ import { ApiError, errorMessage } from '@/lib/api-client'
 import { loginRequest } from '@/lib/auth-api'
 import { clearSession, saveSession, sessionFromAuth } from '@/lib/session'
 import { usePageTitle } from '@/lib/use-page-title'
+import { isApexHost, tenantSlugFromHostname } from '@/lib/workspace-url'
+import { WorkspaceSignInEntry } from '@/public-site/components/workspace-sign-in-entry'
 
 const schema = z.object({
   email: z.string().trim().min(1, 'Enter your email address').email('Enter a valid email address'),
@@ -22,6 +24,17 @@ type FormValues = z.infer<typeof schema>
 
 export function SignInPage() {
   usePageTitle('Sign in')
+  const onApex = typeof window !== 'undefined' && isApexHost()
+  const tenantSlug = typeof window !== 'undefined' ? tenantSlugFromHostname(window.location.hostname) : null
+
+  if (onApex || !tenantSlug) {
+    return <WorkspaceSignInEntry />
+  }
+
+  return <TenantSignInForm tenantSlug={tenantSlug} />
+}
+
+function TenantSignInForm({ tenantSlug }: { tenantSlug: string }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [params] = useSearchParams()
@@ -29,7 +42,6 @@ export function SignInPage() {
   const redirectTo = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/dashboard'
   const passwordChanged = params.get('passwordChanged') === '1'
   const passwordReset = params.get('passwordReset') === '1'
-  const tenantSlug = tenantSlugFromHost(window.location.hostname)
   const [formError, setFormError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
 
@@ -46,12 +58,14 @@ export function SignInPage() {
       queryClient.clear()
 
       if (response.tenant) {
-        saveSession(sessionFromAuth(response, {
-          tenantId: response.tenant.tenantId,
-          name: response.tenant.tenantName,
-          slug: response.tenant.tenantSlug,
-          role: response.tenant.role,
-        }))
+        saveSession(
+          sessionFromAuth(response, {
+            tenantId: response.tenant.tenantId,
+            name: response.tenant.tenantName,
+            slug: response.tenant.tenantSlug,
+            role: response.tenant.role,
+          }),
+        )
         navigate(redirectTo, { replace: true })
         return
       }
@@ -90,17 +104,19 @@ export function SignInPage() {
         <p className="text-sm leading-6 text-muted-foreground">
           Sign in to review payments, resolve exceptions and keep your reconciliation current.
         </p>
-        {tenantSlug ? (
-          <p className="text-xs text-muted-foreground">
-            Workspace: <span className="font-medium text-foreground">{tenantSlug}</span>
-          </p>
-        ) : null}
+        <p className="text-xs text-muted-foreground">
+          Workspace: <span className="font-medium text-foreground">{tenantSlug}</span>
+        </p>
       </div>
 
       {passwordChanged || passwordReset ? (
         <div className="flex items-start gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2.5 text-sm text-success-foreground">
           <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>{passwordReset ? 'Password reset. Sign in with your new password.' : 'Password changed. Sign in again.'}</span>
+          <span>
+            {passwordReset
+              ? 'Password reset. Sign in with your new password.'
+              : 'Password changed. Sign in again.'}
+          </span>
         </div>
       ) : null}
 
@@ -185,26 +201,4 @@ export function SignInPage() {
       </p>
     </div>
   )
-}
-
-function tenantSlugFromHost(hostname: string): string | null {
-  const host = hostname.toLowerCase()
-
-  if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
-    return null
-  }
-
-  const labels = host.split('.').filter(Boolean)
-  if (labels.length < 2) {
-    return null
-  }
-
-  const candidate = labels[0]
-  if (candidate === 'www' || candidate === 'app' || candidate === 'api') {
-    return null
-  }
-
-  return /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(candidate) && candidate.length >= 2 && candidate.length <= 40
-    ? candidate
-    : null
 }

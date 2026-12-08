@@ -82,12 +82,12 @@ export function AboutPage() {
           title="What we optimize for."
           description="These are product principles, not slogans. They decide what gets built and what gets rejected."
         />
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {aboutPrinciples.map((principle) => {
             const Icon = principle.icon
             return (
               <Card key={principle.title} className="gap-0 py-0">
-                <CardContent className="p-6">
+                <CardContent className="p-6 sm:p-8">
                   <Icon className="size-5 text-primary" aria-hidden />
                   <h3 className="mt-4 font-sans text-heading-md text-foreground">{principle.title}</h3>
                   <p className="mt-2 text-body-md leading-6 text-muted-foreground">{principle.description}</p>
@@ -104,7 +104,7 @@ export function AboutPage() {
           title="Boring where it matters."
           description="Payment records should not be clever. They should be complete, explainable and safe to review later."
         />
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+        <div className="mt-10 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
           {buildPrinciples.map((principle, index) => {
             const Icon = principle.icon
             return (
@@ -127,9 +127,9 @@ export function AboutPage() {
           title="One workspace, three points of view."
           description="The same reconciliation record supports the close, the customer follow-up and the exception review."
         />
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {useCases.map((useCase) => (
-            <div key={useCase.id} className="rounded-lg border bg-background p-6">
+            <div key={useCase.id} className="rounded-lg border bg-background p-6 sm:p-7">
               <p className="text-micro-cap uppercase text-muted-foreground">{useCase.role}</p>
               <h3 className="mt-2 font-sans text-heading-md text-foreground">{useCase.title}</h3>
               <p className="mt-2 text-body-md leading-6 text-muted-foreground">{useCase.description}</p>
@@ -147,6 +147,7 @@ export function AboutPage() {
       </Section>
 
       <FinalCTA
+        tone="quiet"
         title="Reconciliation should be explainable."
         description="If that is the standard your team is held to, Ledgerline is built for the same one."
       />

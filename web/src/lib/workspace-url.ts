@@ -24,6 +24,50 @@ function rootDomainFor(hostname: string): string | null {
   return null
 }
 
+export function getRootDomain(hostname = typeof window !== 'undefined' ? window.location.hostname : ''): string | null {
+  return rootDomainFor(hostname.toLowerCase())
+}
+
+export function tenantSlugFromHostname(hostname: string): string | null {
+  const host = hostname.toLowerCase()
+  const root = rootDomainFor(host)
+  if (!root) return null
+  if (host === root) return null
+
+  if (!host.endsWith(`.${root}`)) return null
+  const candidate = host.slice(0, -(root.length + 1)).split('.').pop()
+  if (!candidate || candidate === 'www' || candidate === 'app' || candidate === 'api') return null
+  return /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(candidate) && candidate.length >= 2 && candidate.length <= 40
+    ? candidate
+    : null
+}
+
+export function isApexHost(hostname = typeof window !== 'undefined' ? window.location.hostname : ''): boolean {
+  const host = hostname.toLowerCase()
+  const root = rootDomainFor(host)
+  if (!root) return host === 'localhost' || host === '127.0.0.1' || host === '::1'
+  return host === root
+}
+
+export function workspaceSignInUrl(tenantSlug: string): string | null {
+  return workspaceUrl(tenantSlug, '/sign-in')
+}
+
+export function workspaceDisplayHost(tenantSlug: string): string | null {
+  if (typeof window === 'undefined') return null
+  const root = rootDomainFor(window.location.hostname.toLowerCase())
+  if (!root) return null
+  const port = window.location.port ? `:${window.location.port}` : ''
+  return `${tenantSlug}.${root}${port}`
+}
+
+export function goToWorkspaceSignIn(tenantSlug: string): boolean {
+  const target = workspaceSignInUrl(tenantSlug)
+  if (!target) return false
+  window.location.assign(target)
+  return true
+}
+
 // Returns a URL only when the host can actually carry a workspace subdomain.
 export function workspaceUrl(
   tenantSlug: string,

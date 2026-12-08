@@ -40,7 +40,7 @@
   --card-foreground: var(--ink);
   --popover: var(--canvas);
   --popover-foreground: var(--ink);
-  --primary: oklch(0.658 0.1131 39.15);
+  --primary: oklch(0.57 0.1131 39.15);
   --primary-foreground: oklch(1 0 0);
   --secondary: var(--surface-soft);
   --secondary-foreground: var(--ink-secondary);
@@ -83,11 +83,12 @@
   --secondary-foreground: var(--on-dark);
   --muted: var(--surface-dark-soft);
   --muted-foreground: var(--on-dark-soft);
+  --on-dark-soft: oklch(0.735 0.0106 87.49);
   --accent: oklch(0.29 0.008 80);
   --accent-foreground: var(--on-dark);
   --destructive: oklch(0.68 0.17 25);
   --destructive-foreground: oklch(0.985 0.002 264);
-  --border: oklch(1 0 0 / 12%);
+  --border: oklch(1 0 0 / 14%);
   --input: oklch(1 0 0 / 20%);
   --ring: var(--primary);
   --success: oklch(0.75 0.13 150);
@@ -173,6 +174,14 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
+  --text-display-hero: 2.5rem;
+  --text-display-hero--line-height: 1.06;
+  --text-display-hero--letter-spacing: -0.025em;
+  --text-display-hero--font-weight: 500;
+  --text-display-xxxl: 5.25rem;
+  --text-display-xxxl--line-height: 0.98;
+  --text-display-xxxl--letter-spacing: -0.03em;
+  --text-display-xxxl--font-weight: 500;
   --text-display-xxl: 4rem;
   --text-display-xxl--line-height: 1.05;
   --text-display-xxl--letter-spacing: -0.0234em;
@@ -221,12 +230,12 @@
   --text-caption--line-height: 1.4;
   --text-caption--letter-spacing: 0;
   --text-caption--font-weight: 500;
-  --text-micro: 0.6875rem;
+  --text-micro: 0.75rem;
   --text-micro--line-height: 1.4;
   --text-micro--font-weight: 500;
-  --text-micro-cap: 0.625rem;
-  --text-micro-cap--line-height: 1.15;
-  --text-micro-cap--letter-spacing: 0.15em;
+  --text-micro-cap: 0.6875rem;
+  --text-micro-cap--line-height: 1.2;
+  --text-micro-cap--letter-spacing: 0.12em;
   --text-micro-cap--font-weight: 500;
 }
 

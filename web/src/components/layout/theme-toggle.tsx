@@ -14,7 +14,7 @@ import { resolveTheme, setThemeChoice, useThemeChoice } from '@/lib/theme'
 export function ThemeToggle() {
   const choice = useThemeChoice()
   const resolved = resolveTheme(choice)
-  const Icon = choice === 'system' ? Monitor : resolved === 'dark' ? Moon : Sun
+  const Icon = resolved === 'dark' ? Moon : Sun
 
   return (
     <DropdownMenu>

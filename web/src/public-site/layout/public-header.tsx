@@ -1,28 +1,25 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Menu, Monitor } from 'lucide-react'
+import { Menu, Sun } from 'lucide-react'
 import { BrandMark } from '@/components/brand/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { ClientOnly } from '@/public-site/components/client-only'
 import { PublicContainer } from '@/public-site/components/public-container'
+import { publicNavItems } from '@/public-site/nav'
 import { signUpHref, useSession } from '@/lib/session'
+import { goToWorkspace } from '@/lib/workspace-url'
 import { cn } from '@/lib/utils'
-
-const navItems = [
-  { to: '/product', label: 'Product' },
-  { to: '/how-it-works', label: 'How it works' },
-  { to: '/use-cases', label: 'Use cases' },
-  { to: '/pricing', label: 'Pricing' },
-  { to: '/about', label: 'About' },
-] as const
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return cn(
-    'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+    'relative rounded-md px-3 py-2 text-sm font-medium transition-colors',
+    'after:absolute after:inset-x-3 after:-bottom-1 after:h-px after:bg-primary after:transition-opacity',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
-    isActive ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground',
+    isActive
+      ? 'text-foreground after:opacity-100'
+      : 'text-muted-foreground after:opacity-0 hover:text-foreground',
   )
 }
 
@@ -35,14 +32,18 @@ function HeaderActions({
 }) {
   const session = useSession()
 
+  const openApp = () => {
+    onNavigate?.()
+    if (session?.tenantSlug && goToWorkspace(session.tenantSlug, '/dashboard', session)) return
+    window.location.assign('/dashboard')
+  }
+
   return (
     <div className="flex items-center gap-2">
       {showTheme ? <ThemeToggle /> : null}
       {session ? (
-        <Button asChild>
-          <Link to="/dashboard" onClick={onNavigate}>
-            Open app
-          </Link>
+        <Button type="button" onClick={openApp}>
+          Open app
         </Button>
       ) : (
         <>
@@ -53,7 +54,7 @@ function HeaderActions({
           </Button>
           <Button asChild>
             <Link to={signUpHref()} onClick={onNavigate}>
-              Get started
+              Start free
             </Link>
           </Button>
         </>
@@ -67,14 +68,14 @@ function HeaderActionsFallback({ showTheme = true }: { showTheme?: boolean }) {
     <div className="flex items-center gap-2">
       {showTheme ? (
         <Button variant="ghost" size="icon" aria-label="Theme" disabled>
-          <Monitor className="size-4" aria-hidden />
+          <Sun className="size-4" aria-hidden />
         </Button>
       ) : null}
       <Button variant="ghost" asChild>
         <Link to="/sign-in">Sign in</Link>
       </Button>
       <Button asChild>
-        <Link to="/sign-up">Get started</Link>
+        <Link to="/sign-up">Start free</Link>
       </Button>
     </div>
   )
@@ -85,7 +86,7 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur">
-      <PublicContainer className="flex h-18 items-center gap-3 lg:h-20">
+      <PublicContainer className="flex h-16 items-center gap-3 lg:h-[4.5rem]">
         <Link
           to="/"
           className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
@@ -94,8 +95,8 @@ export function PublicHeader() {
           <BrandMark />
         </Link>
 
-        <nav aria-label="Public" className="ml-6 hidden items-center gap-1 lg:flex">
-          {navItems.map((item) => (
+        <nav aria-label="Public" className="ml-8 hidden items-center gap-0.5 lg:flex">
+          {publicNavItems.map((item) => (
             <NavLink key={item.to} to={item.to} className={navLinkClass}>
               {item.label}
             </NavLink>
@@ -124,7 +125,7 @@ export function PublicHeader() {
             </SheetHeader>
 
             <nav aria-label="Public mobile" className="flex flex-col gap-1 px-4">
-              {navItems.map((item) => (
+              {publicNavItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}

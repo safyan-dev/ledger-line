@@ -21,6 +21,26 @@ const rows = [
   { reference: 'ORD-1045', amount: '$72.00', status: 'Matched', tone: 'success' as const },
 ]
 
+function StatusBadge({
+  label,
+  tone,
+}: {
+  label: string
+  tone: (typeof rows)[number]['tone']
+}) {
+  return (
+    <span
+      className={cn(
+        'inline-flex w-fit shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-micro font-medium',
+        rowTones[tone],
+      )}
+    >
+      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+      {label}
+    </span>
+  )
+}
+
 export function ScreenPreview() {
   return (
     <div
@@ -35,28 +55,43 @@ export function ScreenPreview() {
             <span className="size-2 rounded-full bg-warning/70" />
             <span className="size-2 rounded-full bg-success/70" />
           </div>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-on-dark-soft">
-            Product preview
-          </span>
+          <span className="text-micro-cap font-semibold uppercase text-on-dark-soft">Product preview</span>
         </div>
 
-        <CardContent className="space-y-4 p-4" aria-hidden>
+        <CardContent className="space-y-4 p-4 sm:p-5" aria-hidden>
           <div className="grid grid-cols-3 gap-2">
             {metrics.map((metric) => (
               <div key={metric.label} className="rounded-md border border-white/10 bg-surface-dark-soft px-3 py-2.5 dark:bg-surface-dark-elevated">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-on-dark-soft">{metric.label}</p>
-                <p className={`mt-1 text-lg font-semibold tabular-nums tracking-tight ${metric.tone}`}>{metric.value}</p>
+                <p className="text-micro font-medium uppercase tracking-wide text-on-dark-soft">{metric.label}</p>
+                <p className={`mt-1 text-heading-md font-semibold tabular-nums tracking-tight ${metric.tone}`}>
+                  {metric.value}
+                </p>
               </div>
             ))}
           </div>
 
-          <div className="overflow-hidden rounded-md border border-white/10">
+          <div className="space-y-2 sm:hidden">
+            {rows.map((row) => (
+              <div
+                key={row.reference}
+                className="flex items-center justify-between gap-3 rounded-md border border-white/10 bg-surface-dark-soft px-3 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-on-dark">{row.reference}</p>
+                  <p className="mt-0.5 text-caption tabular-nums text-on-dark-soft">{row.amount}</p>
+                </div>
+                <StatusBadge label={row.status} tone={row.tone} />
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-md border border-white/10 sm:block">
             <Table>
               <TableHeader>
                 <TableRow className="border-white/10 hover:bg-transparent">
-                  <TableHead className="h-8 px-3 text-[11px] text-on-dark-soft">Reference</TableHead>
-                  <TableHead className="h-8 px-3 text-right text-[11px] text-on-dark-soft">Amount</TableHead>
-                  <TableHead className="h-8 px-3 text-right text-[11px] text-on-dark-soft">Status</TableHead>
+                  <TableHead className="h-8 px-3 text-micro text-on-dark-soft">Reference</TableHead>
+                  <TableHead className="h-8 px-3 text-right text-micro text-on-dark-soft">Amount</TableHead>
+                  <TableHead className="h-8 px-3 text-right text-micro text-on-dark-soft">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -65,15 +100,7 @@ export function ScreenPreview() {
                     <TableCell className="px-3 py-2 font-medium text-on-dark">{row.reference}</TableCell>
                     <TableCell className="px-3 py-2 text-right tabular-nums text-on-dark-soft">{row.amount}</TableCell>
                     <TableCell className="px-3 py-2 text-right">
-                      <span
-                        className={cn(
-                          'inline-flex w-fit shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium',
-                          rowTones[row.tone],
-                        )}
-                      >
-                        <span className="size-1.5 rounded-full bg-current" aria-hidden />
-                        {row.status}
-                      </span>
+                      <StatusBadge label={row.status} tone={row.tone} />
                     </TableCell>
                   </TableRow>
                 ))}

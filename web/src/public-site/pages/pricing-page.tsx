@@ -62,8 +62,8 @@ export function PricingPage() {
       <Section tone="card" bordered>
         <PricingPlans variant="full" showHeading={false} />
         <p className="mt-6 text-caption text-muted-foreground">
-          Plans, prices and limits are loaded from the current plan catalogue. In this build, Growth and
-          Business activate as simulated subscriptions; no payment is collected.
+          Plans, prices and limits are loaded from the live plan catalogue. In this build, paid tiers
+          activate as simulated subscriptions; no payment is collected.
         </p>
       </Section>
 
@@ -104,6 +104,7 @@ export function PricingPage() {
       </Section>
 
       <FinalCTA
+        tone="quiet"
         title="Start with the plan that fits today."
         description="Create your workspace, record a first order and payment, and move up when the volume does."
       />

@@ -1,21 +1,22 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { FeatureCard } from '@/public-site/components/feature-card'
+import { CapabilityList } from '@/public-site/components/capability-list'
 import { FinalCTA } from '@/public-site/components/final-cta'
+import { ModuleShowcase } from '@/public-site/components/module-showcase'
 import { PageHero } from '@/public-site/components/page-hero'
-import { ProductExperience } from '@/public-site/components/product-experience'
-import { ScreenPreview } from '@/public-site/components/screen-preview'
+import { ProductShot } from '@/public-site/components/product-shot'
 import { Section } from '@/public-site/components/section'
 import { SectionHeading } from '@/public-site/components/section-heading'
 import { PageMeta } from '@/public-site/seo/page-meta'
-import { capabilities, keyCapabilities } from '@/public-site/content'
+import { capabilities, keyCapabilities, productModules } from '@/public-site/content'
 
 export function ProductPage() {
   return (
     <>
       <PageMeta page="product" />
       <PageHero
+        align="center"
         eyebrow="Product"
         title="Every payment, order and decision in one place."
         description="Ledgerline connects order expectations to provider payment events, reconciles the two, and puts the exceptions where the team can work them."
@@ -23,44 +24,48 @@ export function ProductPage() {
           <>
             <Button size="lg" asChild>
               <Link to="/sign-up">
-                Get started free
+                Start free
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/how-it-works">See the workflow</Link>
+              <Link to="/how-it-works">See how it works</Link>
             </Button>
           </>
         }
       >
-        <ScreenPreview />
+        <ProductShot
+          shot="dashboard"
+          variant="hero"
+          priority
+          alt="The Ledgerline reconciliation dashboard showing matched coverage, exceptions and the review queue."
+        />
       </PageHero>
 
-      <Section tone="card" bordered>
+      <Section id="product-experience" tone="card" bordered>
         <SectionHeading
-          eyebrow="What it covers"
-          title="The complete payment record."
-          description="Nine capabilities, one shared source of truth. Each one exists to answer a specific question about money that has not lined up."
+          align="center"
+          eyebrow="The workspace"
+          title="Three surfaces, one reconciliation record."
+          description="Each view answers a different question without breaking the link back to the order and provider event."
         />
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
-          {capabilities.map((capability) => (
-            <FeatureCard key={capability.key} capability={capability} variant="full" />
+        <div className="mt-14 space-y-20 lg:mt-20 lg:space-y-28">
+          {productModules.map((module, index) => (
+            <ModuleShowcase key={module.index} module={module} reversed={index % 2 === 1} />
           ))}
         </div>
       </Section>
 
-      <Section id="product-experience" tone="soft" bordered>
+      <Section bordered>
         <SectionHeading
-          eyebrow="Product experience"
-          title="Triage the exception, not the entire ledger."
-          description="The workspace is organised around what matched, what did not, and what needs a decision."
+          eyebrow="What it covers"
+          title="The complete payment record."
+          description="Nine capabilities, one shared source of truth. Each one answers a specific question about money that has not lined up."
         />
-        <div className="mt-10">
-          <ProductExperience />
-        </div>
+        <CapabilityList capabilities={capabilities} />
       </Section>
 
-      <Section bordered>
+      <Section tone="soft" bordered>
         <SectionHeading
           eyebrow="Under the hood"
           title="The details that keep the numbers honest."
@@ -70,7 +75,7 @@ export function ProductPage() {
           {keyCapabilities.map((capability) => {
             const Icon = capability.icon
             return (
-              <div key={capability.title} className="flex gap-3 border-t pt-5">
+              <div key={capability.title} className="flex gap-3 border-t border-border pt-5">
                 <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                 <div>
                   <h3 className="font-sans text-heading-sm text-foreground">{capability.title}</h3>
@@ -83,6 +88,7 @@ export function ProductPage() {
       </Section>
 
       <FinalCTA
+        tone="quiet"
         title="Put every payment on the same record."
         description="Create a workspace, record your first orders and payments, and review the exceptions from one queue."
       />
