@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Ledgerline payment reconciliation</title>
+  <desc id="desc">A cream social card with the Ledgerline mark and the line: Know what every payment is.</desc>
+  <rect width="1200" height="630" fill="#faf9f5"/>
+  <rect x="72" y="72" width="1056" height="486" rx="28" fill="#f4f1ea" stroke="#e6dfd8"/>
+  <g transform="translate(112 116)">
+    <rect width="64" height="64" rx="16" fill="#cc785c"/>
+    <g fill="none" stroke="#faf9f5" stroke-linecap="round">
+      <path d="M23.8 17.6V42" stroke-width="6"/>
+      <path d="M23.8 42H46.6" stroke-width="6"/>
+      <path d="M34.6 24.6h9.2" stroke-width="4.8"/>
+      <path d="M34.6 33.8h4.8" stroke-width="4.8"/>
+    </g>
+    <text x="84" y="28" fill="#141413" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="500">Ledgerline</text>
+    <text x="84" y="54" fill="#6c6a64" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16">Payment reconciliation</text>
+  </g>
+  <text x="112" y="306" fill="#141413" font-family="Georgia, 'Times New Roman', serif" font-size="74" font-weight="400" letter-spacing="-2">Know what every</text>
+  <text x="112" y="390" fill="#141413" font-family="Georgia, 'Times New Roman', serif" font-size="74" font-weight="400" letter-spacing="-2">payment is.</text>
+  <text x="112" y="448" fill="#6c6a64" font-family="Inter, Helvetica, Arial, sans-serif" font-size="24">Reconcile provider payments against orders.</text>
+  <text x="112" y="484" fill="#6c6a64" font-family="Inter, Helvetica, Arial, sans-serif" font-size="24">Surface every exception. Keep the trail.</text>
+  <g transform="translate(820 260)">
+    <rect width="236" height="164" rx="18" fill="#181715"/>
+    <rect x="18" y="18" width="200" height="128" rx="10" fill="#23211d"/>
+    <circle cx="36" cy="34" r="4" fill="#b45a4a"/>
+    <circle cx="50" cy="34" r="4" fill="#b58a4a"/>
+    <circle cx="64" cy="34" r="4" fill="#5d7f69"/>
+    <rect x="34" y="56" width="64" height="9" rx="4.5" fill="#faf9f5" opacity="0.8"/>
+    <rect x="34" y="76" width="168" height="7" rx="3.5" fill="#faf9f5" opacity="0.18"/>
+    <rect x="34" y="94" width="134" height="7" rx="3.5" fill="#faf9f5" opacity="0.18"/>
+    <rect x="34" y="118" width="62" height="16" rx="8" fill="#cc785c" opacity="0.24"/>
+    <rect x="42" y="124" width="46" height="4" rx="2" fill="#cc785c" opacity="0.9"/>
+  </g>
+  <rect x="112" y="516" width="976" height="1" fill="#e6dfd8"/>
+  <text x="112" y="548" fill="#6c6a64" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17">Orders · Payments · Webhooks · Reconciliation</text>
+  <text x="1088" y="548" text-anchor="end" fill="#6c6a64" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17">ledgerline</text>
+</svg>

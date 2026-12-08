@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { ArrowRight, Circle, CircleAlert, CircleCheck, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { ArrowRight, Circle, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -13,7 +13,7 @@ import { registerTenantRequest } from '@/lib/auth-api'
 import { normalizeRole } from '@/lib/roles'
 import { getSelectedPlan, saveSession, type SelectedPlan } from '@/lib/session'
 import { usePageTitle } from '@/lib/use-page-title'
-import { goToWorkspace } from '@/lib/workspace-url'
+import { goToWorkspace, goToWorkspaceSignIn, workspaceDisplayHost } from '@/lib/workspace-url'
 import { cn } from '@/lib/utils'
 
 const schema = z.object({
@@ -59,7 +59,8 @@ export function SignUpPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [slugTouched, setSlugTouched] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const [verification, setVerification] = useState<{ email: string } | null>(null)
+  const [verification, setVerification] = useState<{ email: string; slug: string } | null>(null)
+  const [copied, setCopied] = useState(false)
   const [selectedPlan] = useState<SelectedPlan | null>(() => {
     const code = params.get('plan')
     const stored = getSelectedPlan()
@@ -98,7 +99,7 @@ export function SignUpPage() {
       })
 
       if (!response.session) {
-        setVerification({ email: values.email })
+        setVerification({ email: values.email, slug: response.tenant.slug })
         return
       }
 
@@ -131,6 +132,9 @@ export function SignUpPage() {
   })
 
   if (verification) {
+    const host = workspaceDisplayHost(verification.slug)
+    const workspaceLabel = host ?? `${verification.slug}.<your-domain>`
+
     return (
       <div className="space-y-6">
         <div className="flex size-11 items-center justify-center rounded-full bg-success/15 text-success">
@@ -140,13 +144,58 @@ export function SignUpPage() {
           <h1 className="text-2xl font-medium tracking-tight text-foreground">Check your email</h1>
           <p className="text-sm leading-6 text-muted-foreground">
             We sent a confirmation link to <span className="font-medium text-foreground">{verification.email}</span>.
-            Confirm your address before signing in.
+            Confirm your address, then sign in on your workspace subdomain.
           </p>
         </div>
+
+        <div className="rounded-lg border bg-card px-3.5 py-3">
+          <p className="text-micro-cap font-medium uppercase text-muted-foreground">Your workspace</p>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="truncate font-mono text-sm font-medium text-foreground">{workspaceLabel}</p>
+            {host ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="shrink-0"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(`https://${host}`)
+                    setCopied(true)
+                    window.setTimeout(() => setCopied(false), 2000)
+                  } catch {
+                    setCopied(false)
+                  }
+                }}
+              >
+                <Copy className="size-3.5" aria-hidden />
+                {copied ? 'Copied' : 'Copy'}
+              </Button>
+            ) : null}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Bookmark this host. Sign-in happens on the workspace subdomain, not the marketing site.
+          </p>
+        </div>
+
+        <Button
+          className="w-full"
+          size="lg"
+          type="button"
+          onClick={() => {
+            if (!goToWorkspaceSignIn(verification.slug)) {
+              window.location.assign('/sign-in')
+            }
+          }}
+        >
+          Continue to workspace sign in
+          <ArrowRight className="size-4" aria-hidden />
+        </Button>
+
         <p className="text-center text-sm text-muted-foreground">
-          Already confirmed?{' '}
+          Need the finder instead?{' '}
           <Link to="/sign-in" className="font-medium text-link hover:underline">
-            Sign in
+            Enter your workspace slug
           </Link>
         </p>
       </div>
@@ -164,10 +213,12 @@ export function SignUpPage() {
 
       <div className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-3">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Plan</p>
-          <p className="mt-0.5 text-sm font-semibold text-foreground">{selectedPlan?.name ?? 'Free'}</p>
+          <p className="text-micro-cap font-medium uppercase text-muted-foreground">Plan</p>
+          <p className="mt-0.5 text-sm font-semibold text-foreground">
+            {selectedPlan?.name ?? 'Assigned from catalogue'}
+          </p>
         </div>
-        <p className="max-w-[180px] text-right text-[11px] leading-4 text-muted-foreground">
+        <p className="max-w-[180px] text-right text-micro leading-4 text-muted-foreground">
           You can change plans later in Settings.
         </p>
       </div>

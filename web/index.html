@@ -7,7 +7,7 @@
     <!-- Add content security policy -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws: wss:; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws: wss:; base-uri 'self'; form-action 'self'"
     />
     <meta name="theme-color" content="#faf9f5" />
     <meta
@@ -128,7 +128,7 @@
     </style>
   </head>
   <body>
-    <div id="root">
+    <div id="root"><!--app-html--><!--boot-start-->
       <div id="boot" role="status" aria-live="polite">
         <div class="boot-mark">
           <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -146,7 +146,7 @@
         </div>
         <span class="boot-spinner" aria-hidden="true"></span>
       </div>
-    </div>
+    <!--boot-end--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

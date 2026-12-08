@@ -30,11 +30,19 @@ export function SectionHeading({
     >
       <div className={cn('max-w-2xl', align === 'center' && 'text-center')}>
         {eyebrow ? (
-          <p className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-micro-cap uppercase text-muted-foreground">
+          <p
+            className={cn(
+              'flex items-center gap-2 text-caption font-medium text-muted-foreground',
+              align === 'center' && 'justify-center',
+            )}
+          >
+            <span className="h-px w-5 bg-primary" aria-hidden />
             {eyebrow}
           </p>
         ) : null}
-        <Heading className="mt-3 text-display-md text-foreground sm:text-display-lg">{title}</Heading>
+        <Heading className="mt-3 font-display text-display-md font-normal text-foreground sm:text-display-lg">
+          {title}
+        </Heading>
         {description ? <p className="mt-3 text-body-md text-muted-foreground">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

@@ -1,18 +1,53 @@
 export function ReconciliationDiagram({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 720 260"
+    <div
+      className={className}
       role="img"
       aria-label="Orders and payments flow into a reconciliation engine, which classifies each record as matched, unmatched or an amount mismatch."
-      className={className}
     >
+      <div aria-hidden className="space-y-2 sm:hidden">
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-lg border bg-muted px-3 py-2 text-center">
+            <p className="text-caption font-medium text-foreground">Orders</p>
+            <p className="mt-0.5 text-micro text-muted-foreground">expected amount</p>
+          </div>
+          <div className="rounded-lg border bg-muted px-3 py-2 text-center">
+            <p className="text-caption font-medium text-foreground">Payments</p>
+            <p className="mt-0.5 text-micro text-muted-foreground">provider amount</p>
+          </div>
+        </div>
+        <div className="flex justify-center">
+          <span className="h-4 w-px bg-border" />
+        </div>
+        <div className="rounded-lg border bg-muted px-3 py-2 text-center">
+          <p className="text-caption font-medium text-foreground">Reconciliation engine</p>
+          <p className="mt-0.5 text-micro text-muted-foreground">reference · customer · date</p>
+        </div>
+        <div className="flex justify-center">
+          <span className="h-4 w-px bg-border" />
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { label: 'Matched', dot: 'bg-success' },
+            { label: 'Unmatched', dot: 'bg-warning' },
+            { label: 'Mismatch', dot: 'bg-destructive' },
+          ].map((outcome) => (
+            <div key={outcome.label} className="rounded-lg border bg-muted px-2 py-2 text-center">
+              <span className={`mx-auto block size-2 rounded-full ${outcome.dot}`} />
+              <p className="mt-1.5 text-micro font-medium text-foreground">{outcome.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <svg aria-hidden viewBox="0 0 720 260" className="hidden h-auto w-full sm:block">
       <defs>
         <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" className="fill-primary/60" />
         </marker>
       </defs>
 
-      <g className="fill-card stroke-border" strokeWidth="1.5">
+      <g className="fill-muted stroke-border" strokeWidth="1.5">
         <rect x="16" y="34" width="168" height="62" rx="12" />
         <rect x="16" y="164" width="168" height="62" rx="12" />
         <rect x="286" y="88" width="168" height="84" rx="14" />
@@ -48,7 +83,7 @@ export function ReconciliationDiagram({ className }: { className?: string }) {
       </g>
 
       <g
-        className="stroke-primary fill-none motion-safe:animate-[public-flow_1.6s_linear_infinite] motion-reduce:animate-none"
+        className="stroke-primary fill-none motion-safe:animate-[public-flow_1.6s_linear_1_forwards] motion-reduce:animate-none"
         strokeWidth="1.75"
         strokeDasharray="6 6"
         markerEnd="url(#flow-arrow)"
@@ -67,6 +102,7 @@ export function ReconciliationDiagram({ className }: { className?: string }) {
         <circle cx="454" cy="130" r="4" className="fill-warning" />
         <circle cx="454" cy="148" r="4" className="fill-destructive" />
       </g>
-    </svg>
+      </svg>
+    </div>
   )
 }

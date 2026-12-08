@@ -1,72 +1,92 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ChevronDown, Menu } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
+import { Menu, Sun } from 'lucide-react'
 import { BrandMark } from '@/components/brand/brand-mark'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
+import { ClientOnly } from '@/public-site/components/client-only'
+import { PublicContainer } from '@/public-site/components/public-container'
+import { publicNavItems } from '@/public-site/nav'
 import { signUpHref, useSession } from '@/lib/session'
+import { goToWorkspace } from '@/lib/workspace-url'
 import { cn } from '@/lib/utils'
-
-const navItems = [
-  { to: '/how-it-works', label: 'How it works' },
-  { to: '/pricing', label: 'Pricing' },
-  { to: '/about', label: 'About' },
-] as const
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return cn(
-    'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+    'relative rounded-md px-3 py-2 text-sm font-medium transition-colors',
+    'after:absolute after:inset-x-3 after:-bottom-1 after:h-px after:bg-primary after:transition-opacity',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
-    isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+    isActive
+      ? 'text-foreground after:opacity-100'
+      : 'text-muted-foreground after:opacity-0 hover:text-foreground',
   )
 }
 
-function ProductMenu() {
-  const { pathname } = useLocation()
-  const isActive = pathname.startsWith('/product')
+function HeaderActions({
+  onNavigate,
+  showTheme = true,
+}: {
+  onNavigate?: () => void
+  showTheme?: boolean
+}) {
+  const session = useSession()
+
+  const openApp = () => {
+    onNavigate?.()
+    if (session?.tenantSlug && goToWorkspace(session.tenantSlug, '/dashboard', session)) return
+    window.location.assign('/dashboard')
+  }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className={cn(
-          'inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
-          isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
-        )}
-      >
-        Product
-        <ChevronDown className="size-3.5 opacity-70" aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-56">
-        <DropdownMenuItem asChild>
-          <Link to="/product" className="cursor-pointer">
-            Product overview
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/product#capabilities" className="cursor-pointer">
-            Capabilities
-          </Link>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center gap-2">
+      {showTheme ? <ThemeToggle /> : null}
+      {session ? (
+        <Button type="button" onClick={openApp}>
+          Open app
+        </Button>
+      ) : (
+        <>
+          <Button variant="ghost" asChild>
+            <Link to="/sign-in" onClick={onNavigate}>
+              Sign in
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link to={signUpHref()} onClick={onNavigate}>
+              Start free
+            </Link>
+          </Button>
+        </>
+      )}
+    </div>
+  )
+}
+
+function HeaderActionsFallback({ showTheme = true }: { showTheme?: boolean }) {
+  return (
+    <div className="flex items-center gap-2">
+      {showTheme ? (
+        <Button variant="ghost" size="icon" aria-label="Theme" disabled>
+          <Sun className="size-4" aria-hidden />
+        </Button>
+      ) : null}
+      <Button variant="ghost" asChild>
+        <Link to="/sign-in">Sign in</Link>
+      </Button>
+      <Button asChild>
+        <Link to="/sign-up">Start free</Link>
+      </Button>
+    </div>
   )
 }
 
 export function PublicHeader() {
   const [open, setOpen] = useState(false)
-  const session = useSession()
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur">
+      <PublicContainer className="flex h-16 items-center gap-3 lg:h-[4.5rem]">
         <Link
           to="/"
           className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
@@ -75,31 +95,18 @@ export function PublicHeader() {
           <BrandMark />
         </Link>
 
-        <nav aria-label="Public" className="ml-6 hidden items-center gap-1 lg:flex">
-          <ProductMenu />
-          {navItems.map((item) => (
+        <nav aria-label="Public" className="ml-8 hidden items-center gap-0.5 lg:flex">
+          {publicNavItems.map((item) => (
             <NavLink key={item.to} to={item.to} className={navLinkClass}>
               {item.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 lg:flex">
-          <ThemeToggle />
-          {session ? (
-            <Button asChild>
-              <Link to="/dashboard">Open app</Link>
-            </Button>
-          ) : (
-            <>
-              <Button variant="ghost" asChild>
-                <Link to="/sign-in">Sign in</Link>
-              </Button>
-              <Button asChild>
-                <Link to={signUpHref()}>Get started</Link>
-              </Button>
-            </>
-          )}
+        <div className="ml-auto hidden lg:block">
+          <ClientOnly fallback={<HeaderActionsFallback />}>
+            <HeaderActions />
+          </ClientOnly>
         </div>
 
         <Sheet open={open} onOpenChange={setOpen}>
@@ -118,27 +125,7 @@ export function PublicHeader() {
             </SheetHeader>
 
             <nav aria-label="Public mobile" className="flex flex-col gap-1 px-4">
-              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                Product
-              </p>
-              <Link
-                to="/product"
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-              >
-                Product overview
-              </Link>
-              <Link
-                to="/product#capabilities"
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-              >
-                Capabilities
-              </Link>
-              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                Explore
-              </p>
-              {navItems.map((item) => (
+              {publicNavItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -155,30 +142,13 @@ export function PublicHeader() {
                 <span className="text-xs font-medium text-muted-foreground">Appearance</span>
                 <ThemeToggle />
               </div>
-              {session ? (
-                <Button asChild>
-                  <Link to="/dashboard" onClick={() => setOpen(false)}>
-                    Open app
-                  </Link>
-                </Button>
-              ) : (
-                <>
-                  <Button variant="outline" asChild>
-                    <Link to="/sign-in" onClick={() => setOpen(false)}>
-                      Sign in
-                    </Link>
-                  </Button>
-                  <Button asChild>
-                    <Link to={signUpHref()} onClick={() => setOpen(false)}>
-                      Get started
-                    </Link>
-                  </Button>
-                </>
-              )}
+              <ClientOnly fallback={<HeaderActionsFallback showTheme={false} />}>
+                <HeaderActions onNavigate={() => setOpen(false)} showTheme={false} />
+              </ClientOnly>
             </div>
           </SheetContent>
         </Sheet>
-      </div>
+      </PublicContainer>
     </header>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, CircleAlert, CircleCheck, Loader2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { confirmEmail } from '@/lib/auth-api'
 import { errorMessage } from '@/lib/api-client'
@@ -30,7 +30,9 @@ export function ConfirmEmailPage() {
       .then(() => {
         if (!active) return
         setStatus('success')
-        setMessage('Your email address is confirmed. You can now sign in.')
+        setMessage(
+          'Your email address is confirmed. Sign in on your workspace subdomain — use the workspace finder if you are on the marketing site.',
+        )
       })
       .catch((error) => {
         if (!active) return
@@ -79,7 +81,10 @@ export function ConfirmEmailPage() {
 
         {status === 'success' ? (
           <Button asChild className="w-full" size="lg">
-            <Link to="/sign-in">Sign in</Link>
+            <Link to="/sign-in">
+              Continue to workspace sign in
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </Button>
         ) : null}
       </div>

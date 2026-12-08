@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/cormorant-garamond'
 import './index.css'
@@ -19,10 +19,21 @@ watchSystemTheme()
 
 document.getElementById('boot')?.remove()
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root')!
+const prerenderedPath = document
+  .querySelector<HTMLMetaElement>('meta[name="prerendered-path"]')
+  ?.getAttribute('content')
+const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
+const app = (
   <StrictMode>
     <AppProviders>
       <AppRouter />
     </AppProviders>
-  </StrictMode>,
+  </StrictMode>
 )
+
+if (prerenderedPath === currentPath) {
+  hydrateRoot(container, app)
+} else {
+  createRoot(container).render(app)
+}

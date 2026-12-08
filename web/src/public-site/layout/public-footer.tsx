@@ -1,71 +1,56 @@
 import { Link } from 'react-router-dom'
 import { BrandMark } from '@/components/brand/brand-mark'
+import { PublicContainer } from '@/public-site/components/public-container'
+import { publicFooterGroups } from '@/public-site/nav'
+import { signUpHref } from '@/lib/session'
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-white/10 bg-surface-dark text-on-dark-soft">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div className="space-y-4">
-          <BrandMark inverted />
-          <p className="max-w-sm text-body-md text-on-dark-soft">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-surface-dark text-on-dark-soft">
+      <PublicContainer className="relative z-10 grid max-w-5xl grid-cols-2 gap-x-6 gap-y-10 py-16 md:grid-cols-4 lg:grid-cols-[2.2fr_repeat(4,minmax(0,1fr))] lg:gap-x-6 lg:py-20">
+        <div className="col-span-2 space-y-4 md:col-span-4 lg:col-span-1">
+          <BrandMark inverted subtitle={false} />
+          <p className="max-w-[17rem] text-caption leading-5 text-on-dark-soft">
             A payment reconciliation workspace for teams that need to know which orders are actually paid,
             which payments are still waiting, and why.
           </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-caption">
+            <Link to="/sign-in" className="text-on-dark transition-colors hover:text-primary-soft">
+              Sign in
+            </Link>
+            <Link to={signUpHref()} className="text-on-dark transition-colors hover:text-primary-soft">
+              Start free
+            </Link>
+          </div>
+          <p className="text-caption text-on-dark-soft">© 2026 Ledgerline, Inc.</p>
+          <p className="text-caption text-on-dark-soft">
+            Provider integrations in this build are simulated.
+          </p>
         </div>
 
-        <div>
-          <p className="text-micro-cap uppercase text-on-dark">Product</p>
-          <ul className="mt-3 space-y-2 text-caption">
-            <li>
-              <Link to="/product" className="text-on-dark-soft transition-colors hover:text-on-dark">
-                Product overview
-              </Link>
-            </li>
-            <li>
-              <Link to="/how-it-works" className="text-on-dark-soft transition-colors hover:text-on-dark">
-                How it works
-              </Link>
-            </li>
-            <li>
-              <Link to="/pricing" className="text-on-dark-soft transition-colors hover:text-on-dark">
-                Pricing
-              </Link>
-            </li>
-            <li>
-              <Link to="/demo" className="text-on-dark-soft transition-colors hover:text-on-dark">
-                Interactive demo
-              </Link>
-            </li>
-          </ul>
-        </div>
+        {publicFooterGroups.map((group) => (
+          <div key={group.title}>
+            <p className="text-caption font-medium text-on-dark">{group.title}</p>
+            <ul className="mt-3 space-y-2.5 text-caption">
+              {group.links.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="text-on-dark-soft transition-colors hover:text-on-dark">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </PublicContainer>
 
-        <div>
-          <p className="text-micro-cap uppercase text-on-dark">Account</p>
-          <ul className="mt-3 space-y-2 text-caption">
-            <li>
-              <Link to="/about" className="text-on-dark-soft transition-colors hover:text-on-dark">
-                About
-              </Link>
-            </li>
-            <li>
-              <Link to="/sign-in" className="text-on-dark-soft transition-colors hover:text-on-dark">
-                Sign in
-              </Link>
-            </li>
-            <li>
-              <Link to="/sign-up" className="text-on-dark-soft transition-colors hover:text-on-dark">
-                Get started
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-5 text-caption text-on-dark-soft sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>Ledgerline · Payment reconciliation</p>
-          <p>Support: contact your workspace administrator.</p>
-        </div>
+      <div
+        aria-hidden
+        className="pointer-events-none relative z-0 flex select-none justify-center overflow-hidden"
+      >
+        <p className="-mb-[0.06em] bg-gradient-to-b from-primary/35 via-primary/16 to-primary/6 bg-clip-text font-display text-[clamp(5.5rem,16vw,18rem)] font-medium leading-[0.68] tracking-[-0.045em] text-transparent">
+          ledgerline
+        </p>
       </div>
     </footer>
   )

@@ -3,6 +3,8 @@ import { ArrowLeft, Check } from 'lucide-react'
 import { BrandMark } from '@/components/brand/brand-mark'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { GradientMesh } from '@/public-site/components/gradient-mesh'
+import { useNoIndex } from '@/public-site/seo/page-meta'
+import { apexOrigin, isApexHost } from '@/lib/workspace-url'
 
 const proofPoints = [
   'Match orders to payments automatically',
@@ -11,6 +13,10 @@ const proofPoints = [
 ]
 
 export function AuthLayout() {
+  useNoIndex()
+  const onApex = typeof window !== 'undefined' ? isApexHost() : true
+  const siteHref = onApex ? '/' : (apexOrigin() ?? '/')
+
   return (
     <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
       <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border/70 bg-muted px-10 py-10 lg:flex">
@@ -21,7 +27,8 @@ export function AuthLayout() {
         </div>
 
         <div className="relative max-w-md">
-          <p className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-micro-cap uppercase text-muted-foreground">
+          <p className="flex items-center gap-2 text-caption font-medium text-muted-foreground">
+            <span className="h-px w-5 bg-primary" aria-hidden />
             Payment operations
           </p>
           <h2 className="mt-4 text-display-lg leading-tight text-foreground">
@@ -49,24 +56,42 @@ export function AuthLayout() {
 
       <div className="flex min-h-dvh flex-col bg-background">
         <header className="flex h-16 items-center justify-between px-4 sm:px-6 lg:justify-end">
-          <Link
-            to="/"
-            aria-label="Ledgerline home"
-            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 lg:hidden"
-          >
-            <BrandMark subtitle={false} />
-          </Link>
-          <div className="flex items-center gap-2">
-            {/* Sign-in is the first screen most people see, so the theme must be
-                reachable before there is a session. */}
-            <ThemeToggle />
+          {onApex ? (
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+              aria-label="Ledgerline home"
+              className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 lg:hidden"
             >
-              <ArrowLeft className="size-4" aria-hidden />
-              Back to site
+              <BrandMark subtitle={false} />
             </Link>
+          ) : (
+            <a
+              href={siteHref}
+              aria-label="Ledgerline home"
+              className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 lg:hidden"
+            >
+              <BrandMark subtitle={false} />
+            </a>
+          )}
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            {onApex ? (
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+              >
+                <ArrowLeft className="size-4" aria-hidden />
+                Back to site
+              </Link>
+            ) : (
+              <a
+                href={siteHref}
+                className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+              >
+                <ArrowLeft className="size-4" aria-hidden />
+                Back to site
+              </a>
+            )}
           </div>
         </header>
 
