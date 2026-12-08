@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router-dom'
+import { ApexSignupOnly } from '@/public-site/components/apex-only'
 import { AuthLayout } from '@/public-site/layout/auth-layout'
 import { PublicLayout } from '@/public-site/layout/public-layout'
 import { AboutPage } from '@/public-site/pages/about-page'
@@ -38,7 +39,14 @@ export const publicSiteRoutes: RouteObject[] = [
     element: <AuthLayout />,
     children: [
       { path: '/sign-in', element: <SignInPage /> },
-      { path: '/sign-up', element: <SignUpPage /> },
+      {
+        path: '/sign-up',
+        element: (
+          <ApexSignupOnly>
+            <SignUpPage />
+          </ApexSignupOnly>
+        ),
+      },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
       { path: '/confirm-email', element: <ConfirmEmailPage /> },

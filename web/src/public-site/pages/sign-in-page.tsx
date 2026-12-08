@@ -12,7 +12,7 @@ import { ApiError, errorMessage } from '@/lib/api-client'
 import { loginRequest } from '@/lib/auth-api'
 import { clearSession, saveSession, sessionFromAuth } from '@/lib/session'
 import { usePageTitle } from '@/lib/use-page-title'
-import { isApexHost, tenantSlugFromHostname } from '@/lib/workspace-url'
+import { apexOrigin, isApexHost, tenantSlugFromHostname } from '@/lib/workspace-url'
 import { WorkspaceSignInEntry } from '@/public-site/components/workspace-sign-in-entry'
 
 const schema = z.object({
@@ -44,6 +44,8 @@ function TenantSignInForm({ tenantSlug }: { tenantSlug: string }) {
   const passwordReset = params.get('passwordReset') === '1'
   const [formError, setFormError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
+  const apex = apexOrigin()
+  const signupHref = apex ? `${apex}/sign-up` : '/sign-up'
 
   useEffect(() => {
     try {
@@ -205,9 +207,15 @@ function TenantSignInForm({ tenantSlug }: { tenantSlug: string }) {
 
       <p className="text-center text-sm text-muted-foreground">
         New to Ledgerline?{' '}
-        <Link to="/sign-up" className="font-medium text-link hover:underline">
-          Create a workspace
-        </Link>
+        {apex ? (
+          <a href={signupHref} className="font-medium text-link hover:underline">
+            Create a workspace
+          </a>
+        ) : (
+          <Link to={signupHref} className="font-medium text-link hover:underline">
+            Create a workspace
+          </Link>
+        )}
       </p>
     </div>
   )

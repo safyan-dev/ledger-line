@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { SettingsLayout } from '@/features/settings/settings-layout'
 import { publicSiteRoutes } from '@/public-site/routes'
 import { useSession } from '@/lib/session'
+import { isApexHost } from '@/lib/workspace-url'
 
 const DashboardPage = lazy(() =>
   import('@/features/dashboard/dashboard-page').then((module) => ({ default: module.DashboardPage })),
@@ -149,9 +150,14 @@ function RequireSession({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
+function safeHomePath() {
+  return typeof window !== 'undefined' && !isApexHost() ? '/sign-in' : '/'
+}
+
 function RouteError() {
   const error = useRouteError()
   const message = error instanceof Error ? error.message : 'The page could not be rendered.'
+  const home = safeHomePath()
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-4 px-6 text-center">
@@ -159,13 +165,15 @@ function RouteError() {
       <h1 className="text-2xl font-medium tracking-tight">This screen failed to load</h1>
       <p className="text-sm text-muted-foreground">{message}</p>
       <Button asChild>
-        <Link to="/">Back to home</Link>
+        <Link to={home}>{home === '/sign-in' ? 'Back to sign in' : 'Back to home'}</Link>
       </Button>
     </div>
   )
 }
 
 function NotFoundPage() {
+  const home = safeHomePath()
+
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">404</p>
@@ -174,7 +182,7 @@ function NotFoundPage() {
         The link may be stale. Use the navigation to find the page you need.
       </p>
       <Button asChild>
-        <Link to="/">Back to home</Link>
+        <Link to={home}>{home === '/sign-in' ? 'Back to sign in' : 'Back to home'}</Link>
       </Button>
     </div>
   )

@@ -119,3 +119,24 @@ export function goToWorkspace(
   window.location.assign(target)
   return true
 }
+
+// Apex marketing origin for absolute “Back to site” / signup redirects from a
+// tenant host. Prefer VITE_PUBLIC_SITE_URL; otherwise build from the root domain.
+export function apexOrigin(): string | null {
+  const configured = (import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined)?.replace(/\/$/, '')
+  if (configured) return configured
+  if (typeof window === 'undefined') return null
+
+  const { protocol, hostname, port } = window.location
+  const root = rootDomainFor(hostname.toLowerCase())
+  if (!root) return null
+  return `${protocol}//${root}${port ? `:${port}` : ''}`
+}
+
+export function goToApex(path = '/'): boolean {
+  const origin = apexOrigin()
+  if (!origin) return false
+  const normalized = path.startsWith('/') ? path : `/${path}`
+  window.location.assign(`${origin}${normalized === '/' ? '/' : normalized}`)
+  return true
+}
